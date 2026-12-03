@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="
+        width=device-width,
+        initial-scale=1.0,
+        maximum-scale=1.0,
+        user-scalable=no
+    "
+>
+
+<title>POV 残像文字テスト</title>
+
+<style>
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: hidden;
+
+    background: #000;
+    color: #fff;
+
+    font-family:
+        Arial,
+        sans-serif;
+
+    touch-action: none;
+    user-select: none;
+}
+
+
+#screen {
+    position: fixed;
+
+    inset: 0;
+
+    background: #000;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+}
+
+
+#sliceCanvas {
+    position: absolute;
+
+    left: 0;
+    top: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background: #000;
+}
+
+
+/* =========================================================
+   設定パネル
+   ========================================================= */
+
+#panel {
+    position: absolute;
+
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+
+    padding: 14px;
+
+    box-sizing: border-box;
+
+    background:
+        rgba(
+            30,
+            30,
+            30,
+            0.94
+        );
+
+    border-radius: 14px;
+
+    z-index: 10;
+}
+
+
+.row {
+    display: flex;
+
+    align-items: center;
+
+    margin-top: 10px;
+
+    gap: 8px;
+}
+
+
+label {
+    width: 95px;
+
+    flex-shrink: 0;
+
+    font-size: 14px;
+}
+
+
+input {
+    box-sizing: border-box;
+
+    font-size: 18px;
+
+    background: #111;
+    color: #fff;
+
+    border:
+        1px solid #666;
+
+    border-radius: 6px;
+}
+
+
+input[type="text"] {
+    flex: 1;
+
+    min-width: 0;
+
+    padding: 8px;
+}
+
+
+input[type="range"] {
+    flex: 1;
+}
+
+
+.value {
+    width: 42px;
+
+    text-align: right;
+
+    font-family: monospace;
+}
+
+
+button {
+    padding:
+        12px
+        16px;
+
+    font-size: 17px;
+    font-weight: bold;
+
+    border: 0;
+
+    border-radius: 8px;
+
+    background: #fff;
+    color: #000;
+}
+
+
+#startButton {
+    flex: 1;
+}
+
+
+#fullscreenButton {
+    background: #777;
+    color: #fff;
+}
+
+
+#info {
+    margin-top: 12px;
+
+    font-family: monospace;
+
+    font-size: 13px;
+
+    line-height: 1.55;
+
+    white-space: pre-line;
+
+    color: #ddd;
+}
+
+
+#hint {
+    margin-top: 8px;
+
+    font-size: 13px;
+
+    line-height: 1.5;
+
+    color: #aaa;
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div id="screen">
+
+    <canvas id="sliceCanvas"></canvas>
+
+
+    <div id="panel">
+
+        <!-- =================================================
+             表示文字
+             ================================================= -->
+
+        <div class="row">
+
+            <label>
+                文字
+            </label>
+
+            <input
+                id="textInput"
+                type="text"
+                value="EPSON"
+            >
+
+        </div>
+
+
+        <!-- =================================================
+             スライス数
+             ================================================= -->
+
+        <div class="row">
+
+            <label>
+                スライス数
+            </label>
+
+            <input
+                id="sliceRange"
+                type="range"
+                min="8"
+                max="60"
+                value="20"
+            >
+
+            <span
+                id="sliceValue"
+                class="value"
+            >
+                20
+            </span>
+
+        </div>
+
+
+        <!-- =================================================
+             1列あたりの表示フレーム数
+             ================================================= -->
+
+        <div class="row">
+
+            <label>
+                1列表示
+            </label>
+
+            <input
+                id="frameRange"
+                type="range"
+                min="1"
+                max="5"
+                value="1"
+            >
+
+            <span
+                id="frameValue"
+                class="value"
+            >
+                1
+            </span>
+
+        </div>
+
+
+        <!-- =================================================
+             黒画面時間
+             ================================================= -->
+
+        <div class="row">
+
+            <label>
+                黒画面
+            </label>
+
+            <input
+                id="blankRange"
+                type="range"
+                min="0"
+                max="500"
+                step="10"
+                value="150"
+            >
+
+            <span
+                id="blankValue"
+                class="value"
+            >
+                150
+            </span>
+
+            <span>
+                ms
+            </span>
+
+        </div>
+
+
+        <!-- =================================================
+             ボタン
+             ================================================= -->
+
+        <div class="row">
+
+            <button id="startButton">
+                残像テスト開始
+            </button>
+
+            <button id="fullscreenButton">
+                全画面
+            </button>
+
+        </div>
+
+
+        <!-- =================================================
+             情報
+             ================================================= -->
+
+        <div id="info">
+FPS : 測定中...
+        </div>
+
+
+        <div id="hint">
+
+            開始すると文字をエンドレスで表示します。<br>
+
+            スマホを左右に振って確認してください。<br>
+
+            <strong>
+                表示中に画面をタップすると停止します。
+            </strong>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+(() => {
+
+    "use strict";
+
+
+    // ========================================================
+    // DOM
+    // ========================================================
+
+    const canvas =
+        document.getElementById(
+            "sliceCanvas"
+        );
+
+
+    const ctx =
+        canvas.getContext(
+            "2d",
+            {
+                alpha: false
+            }
+        );
+
+
+    const panel =
+        document.getElementById(
+            "panel"
+        );
+
+
+    const textInput =
+        document.getElementById(
+            "textInput"
+        );
+
+
+    const sliceRange =
+        document.getElementById(
+            "sliceRange"
+        );
+
+
+    const sliceValue =
+        document.getElementById(
+            "sliceValue"
+        );
+
+
+    const frameRange =
+        document.getElementById(
+            "frameRange"
+        );
+
+
+    const frameValue =
+        document.getElementById(
+            "frameValue"
+        );
+
+
+    const blankRange =
+        document.getElementById(
+            "blankRange"
+        );
+
+
+    const blankValue =
+        document.getElementById(
+            "blankValue"
+        );
+
+
+    const startButton =
+        document.getElementById(
+            "startButton"
+        );
+
+
+    const fullscreenButton =
+        document.getElementById(
+            "fullscreenButton"
+        );
+
+
+    const info =
+        document.getElementById(
+            "info"
+        );
+
+
+
+    // ========================================================
+    // POV状態
+    // ========================================================
+
+    let running = false;
+
+
+    // 文字を縦方向に分割した画像
+    let slices = [];
+
+
+    // 現在表示している列
+    let currentSlice = 0;
+
+
+    // 同じ列を何フレーム表示したか
+    let currentFrame = 0;
+
+
+    // 1スライスあたり何フレーム表示するか
+    let framesPerSlice = 1;
+
+
+    // 黒画面残りフレーム
+    let blankFrameCount = 0;
+
+
+    // 現在設定されている黒画面時間
+    let blankTimeMs = 150;
+
+
+
+    // ========================================================
+    // FPS計測
+    // ========================================================
+
+    let fpsCounter = 0;
+
+
+    let fpsTime =
+        performance.now();
+
+
+    let measuredFPS = 60;
+
+
+
+    // ========================================================
+    // 統計
+    // ========================================================
+
+    let loopCount = 0;
+
+
+
+    // ========================================================
+    // Canvasサイズ
+    // ========================================================
+
+    function resizeCanvas() {
+
+        const dpr =
+            window.devicePixelRatio ||
+            1;
+
+
+        canvas.width =
+            Math.floor(
+                window.innerWidth *
+                dpr
+            );
+
+
+        canvas.height =
+            Math.floor(
+                window.innerHeight *
+                dpr
+            );
+
+
+        canvas.style.width =
+            window.innerWidth +
+            "px";
+
+
+        canvas.style.height =
+            window.innerHeight +
+            "px";
+
+
+        ctx.setTransform(
+            dpr,
+            0,
+            0,
+            dpr,
+            0,
+            0
+        );
+
+
+        clearScreen();
+    }
+
+
+
+    // ========================================================
+    // 黒画面
+    // ========================================================
+
+    function clearScreen() {
+
+        ctx.fillStyle =
+            "#000";
+
+
+        ctx.fillRect(
+            0,
+            0,
+            window.innerWidth,
+            window.innerHeight
+        );
+    }
+
+
+
+    // ========================================================
+    // 表示文字からスライスを作成
+    // ========================================================
+
+    function createTextBitmap() {
+
+        const text =
+            textInput.value.trim() ||
+            "EPSON";
+
+
+        const count =
+            Number(
+                sliceRange.value
+            );
+
+
+        // ----------------------------------------------------
+        // 文字を書き込む仮想キャンバス
+        // ----------------------------------------------------
+
+        const offscreen =
+            document.createElement(
+                "canvas"
+            );
+
+
+        const width =
+            2000;
+
+
+        const height =
+            800;
+
+
+        offscreen.width =
+            width;
+
+
+        offscreen.height =
+            height;
+
+
+        const offCtx =
+            offscreen.getContext(
+                "2d",
+                {
+                    alpha: false
+                }
+            );
+
+
+        // ----------------------------------------------------
+        // 黒背景
+        // ----------------------------------------------------
+
+        offCtx.fillStyle =
+            "#000";
+
+
+        offCtx.fillRect(
+            0,
+            0,
+            width,
+            height
+        );
+
+
+        // ----------------------------------------------------
+        // 白文字
+        // ----------------------------------------------------
+
+        offCtx.fillStyle =
+            "#fff";
+
+
+        offCtx.textAlign =
+            "center";
+
+
+        offCtx.textBaseline =
+            "middle";
+
+
+        let fontSize =
+            520;
+
+
+        offCtx.font =
+            "bold " +
+            fontSize +
+            "px Arial";
+
+
+        // ----------------------------------------------------
+        // 文字列が横幅へ収まるまで縮小
+        // ----------------------------------------------------
+
+        while (
+            offCtx.measureText(
+                text
+            ).width >
+            width * 0.90
+        ) {
+
+            fontSize -= 10;
+
+
+            offCtx.font =
+                "bold " +
+                fontSize +
+                "px Arial";
+
+
+            if (
+                fontSize <= 80
+            ) {
+
+                break;
+            }
+        }
+
+
+        offCtx.fillText(
+            text,
+            width / 2,
+            height / 2
+        );
+
+
+        // ====================================================
+        // 縦方向にスライス
+        // ====================================================
+
+        slices = [];
+
+
+        const sliceWidth =
+            width /
+            count;
+
+
+        for (
+            let i = 0;
+            i < count;
+            i++
+        ) {
+
+            const sourceX =
+                Math.floor(
+                    i *
+                    sliceWidth
+                );
+
+
+            const sourceWidth =
+                Math.ceil(
+                    sliceWidth
+                );
+
+
+            const imageData =
+                offCtx.getImageData(
+                    sourceX,
+                    0,
+                    sourceWidth,
+                    height
+                );
+
+
+            const sliceCanvas =
+                document.createElement(
+                    "canvas"
+                );
+
+
+            sliceCanvas.width =
+                imageData.width;
+
+
+            sliceCanvas.height =
+                imageData.height;
+
+
+            const sliceCtx =
+                sliceCanvas.getContext(
+                    "2d"
+                );
+
+
+            sliceCtx.putImageData(
+                imageData,
+                0,
+                0
+            );
+
+
+            slices.push(
+                sliceCanvas
+            );
+        }
+    }
+
+
+
+    // ========================================================
+    // 1列をスマホ画面全体へ表示
+    // ========================================================
+
+    function drawSlice(
+        index
+    ) {
+
+        clearScreen();
+
+
+        if (
+            index < 0 ||
+            index >= slices.length
+        ) {
+
+            return;
+        }
+
+
+        const slice =
+            slices[index];
+
+
+        ctx.imageSmoothingEnabled =
+            false;
+
+
+        /*
+            文字画像の縦スライスを
+            スマホ画面全体へ引き延ばす。
+
+            空間上の横幅は
+            スマホ自体を横に移動させることで作られる。
+        */
+
+        const STRIP_WIDTH =
+            window.innerWidth * 0.07;
+
+        const stripX =
+            (
+                window.innerWidth -
+                STRIP_WIDTH
+            ) / 2;
+
+
+        ctx.drawImage(
+            slice,
+
+            0,
+            0,
+            slice.width,
+            slice.height,
+
+            stripX,
+            0,
+            STRIP_WIDTH,
+            window.innerHeight
+        );
+
+    }
+
+
+
+    // ========================================================
+    // 情報表示
+    // ========================================================
+
+    function updateInfo() {
+
+        const fps =
+            Math.max(
+                measuredFPS,
+                1
+            );
+
+
+        const drawDuration =
+            (
+                slices.length *
+                framesPerSlice /
+                fps
+            );
+
+
+        info.textContent =
+
+            "FPS : " +
+            measuredFPS.toFixed(1) +
+
+            "\n" +
+
+            "描画時間 : " +
+            drawDuration.toFixed(3) +
+            " 秒" +
+
+            "\n" +
+
+            "スライス : " +
+            slices.length +
+
+            "\n" +
+
+            "ループ : " +
+            loopCount;
+    }
+
+
+
+    // ========================================================
+    // animation loop
+    // ========================================================
+
+    function animationLoop(
+        now
+    ) {
+
+        // ----------------------------------------------------
+        // FPS計測
+        // ----------------------------------------------------
+
+        fpsCounter++;
+
+
+        if (
+            now -
+            fpsTime >=
+            1000
+        ) {
+
+            measuredFPS =
+                fpsCounter *
+                1000 /
+                (
+                    now -
+                    fpsTime
+                );
+
+
+            fpsCounter = 0;
+
+
+            fpsTime =
+                now;
+
+
+            updateInfo();
+        }
+
+
+
+        // ====================================================
+        // POV動作
+        // ====================================================
+
+        if (running) {
+
+
+            // =================================================
+            // 黒画面期間
+            // =================================================
+
+            if (
+                blankFrameCount > 0
+            ) {
+
+                clearScreen();
+
+
+                blankFrameCount--;
+
+
+                /*
+                    黒画面が終わったら
+                    文字列の最初へ戻る。
+                */
+
+                if (
+                    blankFrameCount <= 0
+                ) {
+
+                    currentSlice =
+                        0;
+
+
+                    currentFrame =
+                        0;
+                }
+
+
+            } else {
+
+
+                // =================================================
+                // 文字描画期間
+                // =================================================
+
+                currentFrame++;
+
+
+                if (
+                    currentFrame >=
+                    framesPerSlice
+                ) {
+
+                    currentFrame =
+                        0;
+
+
+                    drawSlice(
+                        currentSlice
+                    );
+
+
+                    currentSlice++;
+
+
+                    // =============================================
+                    // EPSONを最後まで描いた
+                    // =============================================
+
+                    if (
+                        currentSlice >=
+                        slices.length
+                    ) {
+
+                        loopCount++;
+
+
+                        clearScreen();
+
+
+                        // -----------------------------------------
+                        // 黒画面時間をフレーム数へ変換
+                        // -----------------------------------------
+
+                        const fps =
+                            Math.max(
+                                measuredFPS,
+                                30
+                            );
+
+
+                        blankFrameCount =
+                            Math.round(
+                                (
+                                    blankTimeMs /
+                                    1000
+                                ) *
+                                fps
+                            );
+
+
+                        /*
+                            黒画面0msの場合でも
+                            次のループへ正常に移れる。
+                        */
+
+                        if (
+                            blankFrameCount <= 0
+                        ) {
+
+                            currentSlice =
+                                0;
+
+
+                            currentFrame =
+                                0;
+                        }
+
+
+                        updateInfo();
+                    }
+                }
+            }
+        }
+
+
+        requestAnimationFrame(
+            animationLoop
+        );
+    }
+
+
+
+    // ========================================================
+    // POV開始
+    // ========================================================
+
+    function startPOV() {
+
+        createTextBitmap();
+
+
+        currentSlice =
+            0;
+
+
+        currentFrame =
+            0;
+
+
+        blankFrameCount =
+            0;
+
+
+        loopCount =
+            0;
+
+
+        framesPerSlice =
+            Number(
+                frameRange.value
+            );
+
+
+        blankTimeMs =
+            Number(
+                blankRange.value
+            );
+
+
+        // ----------------------------------------------------
+        // 設定画面を消す
+        // ----------------------------------------------------
+
+        panel.style.display =
+            "none";
+
+
+        clearScreen();
+
+
+        running =
+            true;
+    }
+
+
+
+    // ========================================================
+    // POV停止
+    // ========================================================
+
+    function stopPOV() {
+
+        running =
+            false;
+
+
+        clearScreen();
+
+
+        panel.style.display =
+            "block";
+
+
+        startButton.textContent =
+            "残像テスト開始";
+
+
+        updateInfo();
+    }
+
+
+
+    // ========================================================
+    // UI
+    // ========================================================
+
+    sliceRange.addEventListener(
+        "input",
+        () => {
+
+            sliceValue.textContent =
+                sliceRange.value;
+        }
+    );
+
+
+    frameRange.addEventListener(
+        "input",
+        () => {
+
+            frameValue.textContent =
+                frameRange.value;
+        }
+    );
+
+
+    blankRange.addEventListener(
+        "input",
+        () => {
+
+            blankValue.textContent =
+                blankRange.value;
+        }
+    );
+
+
+
+    // ========================================================
+    // 開始
+    // ========================================================
+
+    startButton.addEventListener(
+        "click",
+        () => {
+
+            startPOV();
+        }
+    );
+
+
+
+    // ========================================================
+    // 全画面
+    // ========================================================
+
+    fullscreenButton.addEventListener(
+        "click",
+        async () => {
+
+            try {
+
+                if (
+                    !document.fullscreenElement
+                ) {
+
+                    await document
+                        .documentElement
+                        .requestFullscreen();
+
+                } else {
+
+                    await document
+                        .exitFullscreen();
+                }
+
+            } catch (
+                error
+            ) {
+
+                console.log(
+                    error
+                );
+            }
+        }
+    );
+
+
+
+    // ========================================================
+    // 表示中に画面タップ → 停止
+    // ========================================================
+
+    canvas.addEventListener(
+        "pointerdown",
+        () => {
+
+            if (
+                running
+            ) {
+
+                stopPOV();
+            }
+        }
+    );
+
+
+
+    // ========================================================
+    // リサイズ
+    // ========================================================
+
+    window.addEventListener(
+        "resize",
+        () => {
+
+            resizeCanvas();
+
+
+            if (
+                running
+            ) {
+
+                createTextBitmap();
+            }
+        }
+    );
+
+
+
+    // ========================================================
+    // 初期化
+    // ========================================================
+
+    resizeCanvas();
+
+
+    sliceValue.textContent =
+        sliceRange.value;
+
+
+    frameValue.textContent =
+        frameRange.value;
+
+
+    blankValue.textContent =
+        blankRange.value;
+
+
+    requestAnimationFrame(
+        animationLoop
+    );
+
+})();
+
+</script>
+
+</body>
+</html>
