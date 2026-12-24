@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>花火ランチャー - HANABI LAUNCHER</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    background-color: #0f172a;
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  #app-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease;
+    background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+  }
+
+  #app-container.sensor-mode {
+    transform: rotate(180deg);
+    background: radial-gradient(circle at center, #3b1e2e 0%, #1a0f17 100%);
+  }
+
+  header {
+    text-align: center;
+    margin-top: 10px;
+  }
+
+  .subtitle {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #94a3b8;
+    margin: 0;
+  }
+
+  h1 {
+    font-size: 24px;
+    margin: 4px 0;
+  }
+
+  .room-id {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+
+  .mode-badge {
+    display: block;
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #38bdf8;
+  }
+
+  #app-container.sensor-mode .mode-badge {
+    color: #fb7185;
+  }
+
+  .launcher-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .tube-wrapper {
+    position: relative;
+    width: 120px;
+    height: 160px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+
+  #launcher-tube {
+    width: 44px;
+    height: 130px;
+    border: 3px solid rgba(255, 255, 255, 0.6);
+    border-bottom: 6px solid #94a3b8;
+    border-radius: 8px 8px 4px 4px;
+    background: rgba(255, 255, 255, 0.08);
+    transform-origin: bottom center;
+    transition: transform 0.08s linear;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 10px;
+  }
+
+  #firework-ball {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: #ef4444;
+    box-shadow: 0 0 15px #ef4444;
+    transition: transform 0.3s ease, opacity 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  #firework-ball.launching {
+    transform: translateY(-220px) scale(0.6);
+    opacity: 0;
+  }
+
+  .angle-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 14px;
+  }
+
+  .angle-btn {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  #app-container.sensor-mode .angle-btn {
+    visibility: hidden;
+  }
+
+  .color-section {
+    text-align: center;
+  }
+
+  .section-label {
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-bottom: 8px;
+  }
+
+  .color-buttons {
+    display: flex;
+    gap: 12px;
+  }
+
+  .color-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    font-weight: bold;
+    color: #0f172a;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  .color-btn.active {
+    border-color: #ffffff;
+    transform: scale(1.12);
+  }
+
+  #swipe-zone {
+    width: 100%;
+    max-width: 340px;
+    height: 110px;
+    border: 2px dashed rgba(255, 255, 255, 0.35);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    margin-bottom: 10px;
+  }
+
+  #instruction-text {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0 0 4px 0;
+  }
+
+  #sub-instruction {
+    font-size: 12px;
+    color: #94a3b8;
+    margin: 0;
+  }
+
+  #permission-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.92);
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+  }
+
+  #start-btn {
+    background: #38bdf8;
+    color: #0f172a;
+    border: none;
+    padding: 16px 32px;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(56, 189, 248, 0.4);
+  }
+
+  #sensor-debug-panel {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.78);
+    color: #00ff88;
+    font-family: monospace;
+    font-size: 11px;
+    line-height: 1.4;
+    padding: 8px 10px;
+    border-radius: 6px;
+    pointer-events: none;
+    white-space: pre;
+    border: 1px solid rgba(0, 255, 136, 0.3);
+  }
+</style>
+</head>
+<body>
+
+  <div id="permission-overlay">
+    <h2>花火ランチャー</h2>
+    <p style="color:#cbd5e1; margin-bottom:24px;">端末の傾きやスワイプで花火を打ち上げます</p>
+    <button id="start-btn">スタート（センサー有効化）</button>
+  </div>
+
+  <div id="app-container">
+    <div id="sensor-debug-panel">センサー待機中...</div>
+
+    <header>
+      <p class="subtitle">HANABI LAUNCHER</p>
+      <h1>花火を打ち上げよう</h1>
+      <span class="room-id">ID: 1234</span>
+      <span id="mode-badge" class="mode-badge">【正位置】タッチ操作モード</span>
+    </header>
+
+    <div class="launcher-area">
+      <div class="tube-wrapper">
+        <div id="launcher-tube">
+          <div id="firework-ball"></div>
+        </div>
+      </div>
+      <div class="angle-controls">
+        <button class="angle-btn" id="btn-left">← 左へ</button>
+        <span id="angle-display">中央 0°</span>
+        <button class="angle-btn" id="btn-right">右へ →</button>
+      </div>
+    </div>
+
+    <div class="color-section">
+      <div class="section-label">花火玉を選択</div>
+      <div class="color-buttons">
+        <button class="color-btn active" data-color="red" data-hex="#ef4444" style="background:#ef4444;">赤</button>
+        <button class="color-btn" data-color="blue" data-hex="#3b82f6" style="background:#3b82f6;">青</button>
+        <button class="color-btn" data-color="gold" data-hex="#eab308" style="background:#eab308;">金</button>
+        <button class="color-btn" data-color="pink" data-hex="#ec4899" style="background:#ec4899;">桃</button>
+      </div>
+    </div>
+
+    <div id="swipe-zone">
+      <p id="instruction-text">↑ スワイプして打ち上げ</p>
+      <p id="sub-instruction">透明な筒に花火玉がセットされています</p>
+    </div>
+  </div>
+  <script>
+    let isSensorMode = false;
+    let currentAngle = 0;
+    let selectedColor = 'red';
+    let isCooldown = false;
+  
+    const appContainer = document.getElementById('app-container');
+    const modeBadge = document.getElementById('mode-badge');
+    const launcherTube = document.getElementById('launcher-tube');
+    const fireworkBall = document.getElementById('firework-ball');
+    const angleDisplay = document.getElementById('angle-display');
+    const instructionText = document.getElementById('instruction-text');
+    const subInstruction = document.getElementById('sub-instruction');
+    const swipeZone = document.getElementById('swipe-zone');
+    const debugPanel = document.getElementById('sensor-debug-panel');
+  
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  
+    function setMode(sensorMode) {
+      if (isSensorMode === sensorMode) return;
+      isSensorMode = sensorMode;
+  
+      if (isSensorMode) {
+        appContainer.classList.add('sensor-mode');
+        modeBadge.textContent = '【180°回転】センサー操作モード';
+        instructionText.textContent = '端末を上に振って打ち上げ！';
+        subInstruction.textContent = '左右に傾けて筒の角度を調整できます';
+      } else {
+        appContainer.classList.remove('sensor-mode');
+        modeBadge.textContent = '【正位置】タッチ操作モード';
+        instructionText.textContent = '↑ スワイプして打ち上げ';
+        subInstruction.textContent = '透明な筒に花火玉がセットされています';
+      }
+    }
+  
+    function updateAngle(deg) {
+      currentAngle = Math.max(-45, Math.min(45, Math.round(deg)));
+      launcherTube.style.transform = 'rotate(' + currentAngle + 'deg)';
+  
+      let dirLabel = '中央';
+      if (currentAngle < -3) dirLabel = '左';
+      if (currentAngle > 3) dirLabel = '右';
+      angleDisplay.textContent = dirLabel + ' ' + currentAngle + '°';
+    }
+  
+    function launchFirework() {
+      if (isCooldown) return;
+      isCooldown = true;
+  
+      fireworkBall.classList.add('launching');
+      instructionText.textContent = '打ち上げ完了！！';
+  
+      if (navigator.vibrate) navigator.vibrate([50, 30, 80]);
+  
+      console.log('LAUNCH:', { color: selectedColor, angle: currentAngle, mode: isSensorMode ? 'sensor' : 'touch' });
+  
+      setTimeout(() => {
+        fireworkBall.classList.remove('launching');
+        isCooldown = false;
+        instructionText.textContent = isSensorMode ? '端末を上に振って打ち上げ！' : '↑ スワイプして打ち上げ';
+      }, 1000);
+    }
+  
+    let touchStartY = 0;
+  
+    swipeZone.addEventListener('touchstart', (e) => {
+      if (isSensorMode) return;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+  
+    swipeZone.addEventListener('touchend', (e) => {
+      if (isSensorMode) return;
+      const touchEndY = e.changedTouches[0].clientY;
+      const diffY = touchStartY - touchEndY;
+      if (diffY > 40) {
+        launchFirework();
+      }
+    });
+  
+    document.getElementById('btn-left').addEventListener('click', () => {
+      if (!isSensorMode) updateAngle(currentAngle - 10);
+    });
+    document.getElementById('btn-right').addEventListener('click', () => {
+      if (!isSensorMode) updateAngle(currentAngle + 10);
+    });
+  
+    document.querySelectorAll('.color-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedColor = btn.dataset.color;
+        const hex = btn.dataset.hex;
+        fireworkBall.style.backgroundColor = hex;
+        fireworkBall.style.boxShadow = '0 0 15px ' + hex;
+      });
+    });
+  
+    let lastTime = performance.now();
+    let maxPeakY = 0;
+    let smoothedX = 0;
+  
+    function startSensors() {
+      window.addEventListener('devicemotion', (event) => {
+        const raw = event.accelerationIncludingGravity;
+        if (!raw || raw.x === null) return;
+  
+        const now = performance.now();
+        const dtMs = now - lastTime;
+        lastTime = now;
+        const hz = dtMs > 0 ? (1000 / dtMs) : 0;
+  
+        const sign = isIOS ? -1 : 1;
+        const norm = {
+          x: raw.x * sign,
+          y: raw.y * sign,
+          z: raw.z * sign
+        };
+  
+        if (norm.y > 5.0) {
+          setMode(true);
+        } else if (norm.y < -5.0) {
+          setMode(false);
+        }
+  
+        if (isSensorMode) {
+          smoothedX = smoothedX * 0.8 + norm.x * 0.2;
+          const targetAngle = (smoothedX / 7.0) * 45;
+          updateAngle(targetAngle);
+  
+          if (norm.y > 16.5) {
+            launchFirework();
+          }
+        }
+  
+        if (norm.y > maxPeakY) maxPeakY = norm.y;
+  
+        debugPanel.textContent =
+          'OS: ' + (isIOS ? 'iOS(反転済)' : 'Android/他') + '\n' +
+          '間隔: ' + dtMs.toFixed(1) + 'ms (' + hz.toFixed(0) + 'Hz)\n' +
+          '--- 正規化値 ---\n' +
+          'X(左右): ' + norm.x.toFixed(2) + '\n' +
+          'Y(上下): ' + norm.y.toFixed(2) + ' (最大:' + maxPeakY.toFixed(1) + ')\n' +
+          'Z(前後): ' + norm.z.toFixed(2) + '\n' +
+          '状態: ' + (isSensorMode ? '逆さ(センサー)' : '正位置(タッチ)');
+      });
+  
+      setInterval(() => {
+        maxPeakY = 0;
+      }, 3000);
+    }
+  
+    document.getElementById('start-btn').addEventListener('click', async () => {
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        try {
+          const res = await DeviceMotionEvent.requestPermission();
+          if (res === 'granted') {
+            startSensors();
+          } else {
+            alert('センサーが許可されませんでした。タッチモードのみ動作します。');
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      } else {
+        startSensors();
+      }
+      document.getElementById('permission-overlay').style.display = 'none';
+    });
+  </script>
+  </body>
+  </html>
+  
