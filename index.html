@@ -1535,7 +1535,42 @@ launcher.addEventListener(
  var phase='normal',windowSamples=[],waitUntil=0,doneUntil=0,lastMode=false,lastSample=0,ready=false;
  const fireIdRaw=new URLSearchParams(location.search).get('fireid');
  const fireId=/^(?:[1-9]|1[0-6])$/.test(fireIdRaw||'')?Number(fireIdRaw):1;
- function send(action,data={}){if(ready)frame.contentWindow.postMessage({type:'motion',action,...data},'*')}
+   // Ignition sound: synthesized fuse hiss and tiny crackles, no external audio file.
+   var audioCtx=null, ignitionSource=null, ignitionGain=null;
+   function prepareAudio(){
+     try{
+       if(!audioCtx){var C=window.AudioContext||window.webkitAudioContext;if(C)audioCtx=new C();}
+       if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(function(){});
+     }catch(e){}
+   }
+   function stopIgnition(){
+     if(!audioCtx||!ignitionSource)return;
+     try{
+       ignitionGain.gain.cancelScheduledValues(audioCtx.currentTime);
+       ignitionGain.gain.setTargetAtTime(0,audioCtx.currentTime,0.035);
+       var old=ignitionSource;
+       setTimeout(function(){try{old.stop()}catch(e){}},180);
+     }catch(e){}
+     ignitionSource=null;ignitionGain=null;
+   }
+   function playIgnition(){
+     prepareAudio();
+     if(!audioCtx||audioCtx.state!=='running')return;
+     stopIgnition();
+     try{
+       var rate=audioCtx.sampleRate,length=rate*2;
+       var buffer=audioCtx.createBuffer(1,length,rate),samples=buffer.getChannelData(0);
+       for(var i=0;i<length;i++)samples[i]=(Math.random()*2-1);
+       var source=audioCtx.createBufferSource();source.buffer=buffer;source.loop=true;
+       var high=audioCtx.createBiquadFilter();high.type='highpass';high.frequency.value=850;
+       var low=audioCtx.createBiquadFilter();low.type='lowpass';low.frequency.value=4600;
+       var gain=audioCtx.createGain();gain.gain.setValueAtTime(0,audioCtx.currentTime);
+       gain.gain.linearRampToValueAtTime(0.16,audioCtx.currentTime+0.12);
+       source.connect(high);high.connect(low);low.connect(gain);gain.connect(audioCtx.destination);
+       source.start();ignitionSource=source;ignitionGain=gain;
+     }catch(e){}
+   }
+ function send(action,data={}){if(action==='crouch')playIgnition();else if(action==='launch'||action==='reset')stopIgnition();if(ready)frame.contentWindow.postMessage({type:'motion',action,...data},'*')}
  frame.addEventListener('load',()=>{ready=true;send('fireid',{id:fireId});send('reset')});
  function resetMotion(){phase='normal';windowSamples=[];send('reset')}
  function processMotion(g,accel){
@@ -1577,6 +1612,7 @@ launcher.addEventListener(
  }
  function onOrientation(e){beta=e.beta;gamma=e.gamma;render()}
  document.getElementById('activate').addEventListener('click',async function(){
+    prepareAudio(); // Unlock audio on the user's start tap (iOS Safari).
   const button=this;button.disabled=true;
   let failure='';
   try{
