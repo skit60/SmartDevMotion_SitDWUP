@@ -1,11 +1,18 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>花火ランチャー</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>iPhone姿勢テスト</title><style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#062665;color:white;font-family:-apple-system,system-ui,sans-serif}
+#scene{position:absolute;left:50%;top:50%;width:270px;height:430px;transform:translate(-50%,-50%);transform-origin:center center;visibility:visible;will-change:transform}
+.direction{position:absolute;font-size:20px}.up{top:4px;left:50%;transform:translateX(-50%)}.down{bottom:4px;left:50%;transform:translateX(-50%)}.left{top:44%;left:5px}.right{top:44%;right:5px}
+#fish{position:absolute;left:70px;top:50px;width:130px;height:95px;background:#1b2a46;display:flex;justify-content:center;align-items:center;font-size:58px}#panel{position:absolute;left:70px;top:160px;width:130px;height:210px;background:#4779c6;padding:9px;font-size:11px;line-height:1.4;overflow:hidden}#panel b{display:block;text-align:center;margin-bottom:5px;font-size:13px}#values{white-space:pre-wrap;overflow-wrap:anywhere}
+#notice{position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;text-align:center;font-size:12px}#buttons{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:8px}button{border:0;border-radius:8px;padding:10px;background:#fff;color:#062665;font-weight:bold}#error{position:fixed;top:35px;left:8px;right:8px;text-align:center;font-size:11px;color:#ffe09a}
+#launcherFrame{position:fixed;left:50%;top:50%;border:0;display:none;transform-origin:center center;background:#050b12;z-index:2}body.launcher-active #scene{display:none}body.launcher-active #launcherFrame{display:block}body.launcher-active #notice,body.launcher-active #buttons,body.launcher-active #error{display:none}
+</style></head><body><div id="scene"><div class="direction up">上</div><div class="direction left">左</div><div class="direction right">右</div><div id="fish">🐟</div><div id="panel"><b>色々なパラメータ</b><div id="values">センサー待機中</div></div><div class="direction down">下</div></div><iframe id="launcherFrame" title="花火ランチャー" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, viewport-fit=cover&quot;&gt;
+&lt;title&gt;花火ランチャー&lt;/title&gt;
 
-<style>
+&lt;style&gt;
 * {
     box-sizing: border-box;
 }
@@ -29,8 +36,8 @@ body {
     font-family:
         system-ui,
         -apple-system,
-        "Segoe UI",
-        "Noto Sans JP",
+        &quot;Segoe UI&quot;,
+        &quot;Noto Sans JP&quot;,
         sans-serif;
 }
 
@@ -193,7 +200,7 @@ body {
 ======================================== */
 
 .tube::before {
-    content: "";
+    content: &quot;&quot;;
 
     position: absolute;
 
@@ -430,7 +437,7 @@ body {
 .fuse-sparks i:nth-child(1){transform:rotate(-75deg) translateY(-8px);animation-delay:-.12s}.fuse-sparks i:nth-child(2){transform:rotate(-35deg) translateY(-12px);animation-delay:-.28s}.fuse-sparks i:nth-child(3){transform:rotate(12deg) translateY(-15px);animation-delay:-.08s}.fuse-sparks i:nth-child(4){transform:rotate(55deg) translateY(-11px);animation-delay:-.33s}.fuse-sparks i:nth-child(5){transform:rotate(105deg) translateY(-9px);animation-delay:-.2s}
 @keyframes spark{from{opacity:1;scale:1}to{opacity:.3;scale:.5}}
 .fuse.lit .fuse-tip{background:radial-gradient(circle at 50% 65%,#fff0a0,#ff3b16 45%,#a00 85%);box-shadow:0 0 9px 4px #ff3b16a8}.fuse.lit .fuse-sparks{display:block}
-#igniteButton{display:block;width:100%;margin-top:0;padding:clamp(9px,1.6dvh,12px);border:1px solid #c18b46;border-radius:14px;background:#312419;color:#ffe2ac;font-size:16px;font-weight:800;cursor:pointer}#igniteButton[aria-pressed="true"]{background:#63231c;border-color:#ff8d3e;color:#fff1d5}
+#igniteButton{display:block;width:100%;margin-top:0;padding:clamp(9px,1.6dvh,12px);border:1px solid #c18b46;border-radius:14px;background:#312419;color:#ffe2ac;font-size:16px;font-weight:800;cursor:pointer}#igniteButton[aria-pressed=&quot;true&quot;]{background:#63231c;border-color:#ff8d3e;color:#fff1d5}
 
 
 /* ========================================
@@ -503,7 +510,7 @@ body {
     font-size: 12px;
 }
 
-input[type="range"] {
+input[type=&quot;range&quot;] {
     width: 100%;
 
     accent-color:
@@ -664,161 +671,161 @@ input[type="range"] {
     .guide { font-size: 12px; }
 }
 
-</style>
-</head>
+&lt;/style&gt;
+&lt;/head&gt;
 
 
-<body>
+&lt;body&gt;
 
-<div class="app">
+&lt;div class=&quot;app&quot;&gt;
 
 
 
-    <!-- ===================================
+    &lt;!-- ===================================
          MAIN FIELD
-    ==================================== -->
+    ==================================== --&gt;
 
-    <section class="field">
+    &lt;section class=&quot;field&quot;&gt;
 
 
-        <div class="guide">
+        &lt;div class=&quot;guide&quot;&gt;
             筒を左右に振って方向を決めよう
-        </div>
+        &lt;/div&gt;
 
 
-        <!-- 狙い方向 -->
+        &lt;!-- 狙い方向 --&gt;
 
-        <div id="aim">
+        &lt;div id=&quot;aim&quot;&gt;
             ⌃
-        </div>
+        &lt;/div&gt;
 
 
 
-        <!-- 地面の影 -->
+        &lt;!-- 地面の影 --&gt;
 
-        <div class="base-shadow"></div>
+        &lt;div class=&quot;base-shadow&quot;&gt;&lt;/div&gt;
 
 
 
-        <!-- ===================================
+        &lt;!-- ===================================
              透明花火筒
-        ==================================== -->
+        ==================================== --&gt;
 
-        <div id="launcher">
-
-
-            <!-- 筒本体 -->
-
-            <div class="tube"></div>
+        &lt;div id=&quot;launcher&quot;&gt;
 
 
-            <!-- 花火玉 -->
+            &lt;!-- 筒本体 --&gt;
 
-            <div id="fireball"></div>
-
-
-            <!-- 透明な前面 -->
-
-            <div class="glass-front"></div>
+            &lt;div class=&quot;tube&quot;&gt;&lt;/div&gt;
 
 
-            <!--
+            &lt;!-- 花火玉 --&gt;
+
+            &lt;div id=&quot;fireball&quot;&gt;&lt;/div&gt;
+
+
+            &lt;!-- 透明な前面 --&gt;
+
+            &lt;div class=&quot;glass-front&quot;&gt;&lt;/div&gt;
+
+
+            &lt;!--
                 筒内部
 
                 rimより先に描画することで
                 rimの下側に配置される
-            -->
+            --&gt;
 
-            <div class="tube-hole"></div>
+            &lt;div class=&quot;tube-hole&quot;&gt;&lt;/div&gt;
 
 
-            <!--
+            &lt;!--
                 筒出口
 
                 最前面に描画。
                 縦線との切れ目を見せない。
-            -->
+            --&gt;
 
-            <div class="tube-rim"></div>
-
-
-            <!-- 首振り軸 -->
-
-            <div id="fuse" class="fuse"><div class="fuse-rope"></div><div class="fuse-tip"></div><div class="fuse-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+            &lt;div class=&quot;tube-rim&quot;&gt;&lt;/div&gt;
 
 
-        </div>
+            &lt;!-- 首振り軸 --&gt;
+
+            &lt;div id=&quot;fuse&quot; class=&quot;fuse&quot;&gt;&lt;div class=&quot;fuse-rope&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fuse-tip&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fuse-sparks&quot; aria-hidden=&quot;true&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;&lt;/div&gt;
 
 
-
-        <!-- 花火爆発 -->
-
-        <div id="explosion"></div>
+        &lt;/div&gt;
 
 
 
-        <!-- ===================================
+        &lt;!-- 花火爆発 --&gt;
+
+        &lt;div id=&quot;explosion&quot;&gt;&lt;/div&gt;
+
+
+
+        &lt;!-- ===================================
              首振り
-        ==================================== -->
+        ==================================== --&gt;
 
-        <div class="angle-control">
+        &lt;div class=&quot;angle-control&quot;&gt;
 
-            <div class="angle-label">
+            &lt;div class=&quot;angle-label&quot;&gt;
 
-                <span>
+                &lt;span&gt;
                     ← 筒を首振り →
-                </span>
+                &lt;/span&gt;
 
-                <span id="angleText">
+                &lt;span id=&quot;angleText&quot;&gt;
                     中央 0°
-                </span>
+                &lt;/span&gt;
 
-            </div>
-
-
-            <input
-                id="angleSlider"
-                type="range"
-                min="-28"
-                max="28"
-                value="0"
-                aria-label="筒の打ち上げ角度"
-            >
-
-        </div>
+            &lt;/div&gt;
 
 
-    </section>
+            &lt;input
+                id=&quot;angleSlider&quot;
+                type=&quot;range&quot;
+                min=&quot;-28&quot;
+                max=&quot;28&quot;
+                value=&quot;0&quot;
+                aria-label=&quot;筒の打ち上げ角度&quot;
+            &gt;
+
+        &lt;/div&gt;
+
+
+    &lt;/section&gt;
 
 
 
-    <!-- ===================================
+    &lt;!-- ===================================
          打ち上げ
-    ==================================== -->
+    ==================================== --&gt;
 
-    <button
-        id="launchButton"
-        type="button"
-    >
+    &lt;button
+        id=&quot;launchButton&quot;
+        type=&quot;button&quot;
+    &gt;
         ↑ スワイプして打ち上げ
-    </button>
-<button id="igniteButton" type="button" aria-pressed="false">着火</button>
+    &lt;/button&gt;
+&lt;button id=&quot;igniteButton&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;着火&lt;/button&gt;
 
 
-    <div
-        id="status"
-        aria-live="polite"
-    >
+    &lt;div
+        id=&quot;status&quot;
+        aria-live=&quot;polite&quot;
+    &gt;
         透明な筒に花火玉がセットされています
-    </div>
+    &lt;/div&gt;
 
 
-</div>
+&lt;/div&gt;
 
 
-<script>
+&lt;script&gt;
 
-(() => {
+(() =&gt; {
 
     /* ========================================
        DOM
@@ -826,43 +833,43 @@ input[type="range"] {
 
     const launcher =
         document.getElementById(
-            "launcher"
+            &quot;launcher&quot;
         );
 
 
     const slider =
         document.getElementById(
-            "angleSlider"
+            &quot;angleSlider&quot;
         );
 
 
     const angleText =
         document.getElementById(
-            "angleText"
+            &quot;angleText&quot;
         );
 
 
     const fireball =
         document.getElementById(
-            "fireball"
+            &quot;fireball&quot;
         );
 
 
     const launchButton =
         document.getElementById(
-            "launchButton"
+            &quot;launchButton&quot;
         );
 
 
     const status =
         document.getElementById(
-            "status"
+            &quot;status&quot;
         );
 
 
     const explosion =
         document.getElementById(
-            "explosion"
+            &quot;explosion&quot;
         );
 
 
@@ -870,23 +877,23 @@ input[type="range"] {
 
 
 
-    const rawId=new URLSearchParams(location.search).get('fireid');
-    const fireId=rawId!==null && /^(?:[1-9]|1[0-6])$/.test(rawId) ? Number(rawId) : 1;
+    const rawId=new URLSearchParams(location.search).get(&#x27;fireid&#x27;);
+    const fireId=rawId!==null &amp;&amp; /^(?:[1-9]|1[0-6])$/.test(rawId) ? Number(rawId) : 1;
     const colors=[
-      'radial-gradient(circle at 35% 30%,#ff9d8e,#f42f34 30%,#40020a)',
-      'radial-gradient(circle at 35% 30%,#d9f8ff,#36b5ff 35%,#132d7c)',
-      'radial-gradient(circle at 35% 30%,#fff7bc,#f4ba22 38%,#8a4a00)',
-      'radial-gradient(circle at 35% 30%,#ffffff,#ffafc3 38%,#8c365d)'
+      &#x27;radial-gradient(circle at 35% 30%,#ff9d8e,#f42f34 30%,#40020a)&#x27;,
+      &#x27;radial-gradient(circle at 35% 30%,#d9f8ff,#36b5ff 35%,#132d7c)&#x27;,
+      &#x27;radial-gradient(circle at 35% 30%,#fff7bc,#f4ba22 38%,#8a4a00)&#x27;,
+      &#x27;radial-gradient(circle at 35% 30%,#ffffff,#ffafc3 38%,#8c365d)&#x27;
     ];
     fireball.style.background=colors[(fireId-1)%4];
     let launching =
         false;
-    const fuse=document.getElementById('fuse');
-    const igniteButton=document.getElementById('igniteButton');
-    igniteButton.addEventListener('click',()=>{
-      const lit=fuse.classList.toggle('lit');
-      igniteButton.setAttribute('aria-pressed',String(lit));
-      igniteButton.textContent=lit?'消火':'着火';
+    const fuse=document.getElementById(&#x27;fuse&#x27;);
+    const igniteButton=document.getElementById(&#x27;igniteButton&#x27;);
+    igniteButton.addEventListener(&#x27;click&#x27;,()=&gt;{
+      const lit=fuse.classList.toggle(&#x27;lit&#x27;);
+      igniteButton.setAttribute(&#x27;aria-pressed&#x27;,String(lit));
+      igniteButton.textContent=lit?&#x27;消火&#x27;:&#x27;着火&#x27;;
     });
 
 
@@ -896,7 +903,7 @@ input[type="range"] {
     ======================================== */
 
     let launcherScale = 1;
-    const field = document.querySelector('.field');
+    const field = document.querySelector(&#x27;.field&#x27;);
     function fitLauncher() {
         const available = field.clientHeight;
         const bottom = parseFloat(getComputedStyle(launcher).bottom) || 42;
@@ -931,11 +938,11 @@ input[type="range"] {
         if (angle === 0) {
 
             angleText.textContent =
-                "中央 0°";
+                &quot;中央 0°&quot;;
 
         }
 
-        else if (angle < 0) {
+        else if (angle &lt; 0) {
 
             angleText.textContent =
                 `左 ${Math.abs(angle)}°`;
@@ -953,7 +960,7 @@ input[type="range"] {
 
 
     slider.addEventListener(
-        "input",
+        &quot;input&quot;,
         updateAngle
     );
 
@@ -967,7 +974,7 @@ input[type="range"] {
 
 
         explosion.innerHTML =
-            "";
+            &quot;&quot;;
 
 
         const sparkCount =
@@ -976,19 +983,19 @@ input[type="range"] {
 
         for (
             let i = 0;
-            i < sparkCount;
+            i &lt; sparkCount;
             i++
         ) {
 
 
             const spark =
                 document.createElement(
-                    "div"
+                    &quot;div&quot;
                 );
 
 
             spark.className =
-                "spark";
+                &quot;spark&quot;;
 
 
             const angle =
@@ -1009,7 +1016,7 @@ input[type="range"] {
 
 
         explosion.classList.remove(
-            "exploding"
+            &quot;exploding&quot;
         );
 
 
@@ -1022,7 +1029,7 @@ input[type="range"] {
 
 
         explosion.classList.add(
-            "exploding"
+            &quot;exploding&quot;
         );
 
     }
@@ -1064,21 +1071,21 @@ input[type="range"] {
         if (angle === 0) {
 
             status.textContent =
-                "中央へ打ち上げ！";
+                &quot;中央へ打ち上げ！&quot;;
 
         }
 
-        else if (angle < 0) {
+        else if (angle &lt; 0) {
 
             status.textContent =
-                "左方向へ打ち上げ！";
+                &quot;左方向へ打ち上げ！&quot;;
 
         }
 
         else {
 
             status.textContent =
-                "右方向へ打ち上げ！";
+                &quot;右方向へ打ち上げ！&quot;;
 
         }
 
@@ -1116,7 +1123,7 @@ input[type="range"] {
 
 
         fireball.style.opacity =
-            "0";
+            &quot;0&quot;;
 
 
 
@@ -1126,7 +1133,7 @@ input[type="range"] {
 
         setTimeout(
 
-            () => {
+            () =&gt; {
 
 
                 explosion.style.left =
@@ -1156,7 +1163,7 @@ input[type="range"] {
         新しい花火玉を装填する
         */
         setTimeout(
-            () => {
+            () =&gt; {
 
                 /*
                 新しい玉を初期位置へ戻す。
@@ -1165,29 +1172,29 @@ input[type="range"] {
                 発射した玉が筒へ戻ってきたようには見せない。
                 */
                 fireball.style.transition =
-                    "none";
+                    &quot;none&quot;;
 
                 fireball.style.transform =
-                    "translate(0,0) scale(1)";
+                    &quot;translate(0,0) scale(1)&quot;;
 
                 /*
                 まだ見せない状態で位置だけ戻す
                 */
                 fireball.style.opacity =
-                    "0";
+                    &quot;0&quot;;
 
 
                 /*
                 次フレームで新しい玉を表示
                 */
                 requestAnimationFrame(
-                    () => {
+                    () =&gt; {
 
                         fireball.style.transition =
-                            "opacity 0.15s ease-out";
+                            &quot;opacity 0.15s ease-out&quot;;
 
                         fireball.style.opacity =
-                            "1";
+                            &quot;1&quot;;
 
                     }
                 );
@@ -1203,7 +1210,7 @@ input[type="range"] {
                     false;
 
                 status.textContent =
-                    "次の花火玉をセットしました";
+                    &quot;次の花火玉をセットしました&quot;;
 
             },
 
@@ -1221,7 +1228,7 @@ input[type="range"] {
 
     launchButton.addEventListener(
 
-        "click",
+        &quot;click&quot;,
 
         launchFirework
 
@@ -1239,9 +1246,9 @@ input[type="range"] {
 
     launchButton.addEventListener(
 
-        "pointerdown",
+        &quot;pointerdown&quot;,
 
-        event => {
+        event =&gt; {
 
 
             startY =
@@ -1266,9 +1273,9 @@ input[type="range"] {
 
     launchButton.addEventListener(
 
-        "pointerup",
+        &quot;pointerup&quot;,
 
-        event => {
+        event =&gt; {
 
 
             if (
@@ -1290,7 +1297,7 @@ input[type="range"] {
             */
 
             if (
-                distance > 35
+                distance &gt; 35
             ) {
 
                 launchFirework();
@@ -1321,12 +1328,12 @@ let tubeDragStartAngle = 0;
  * スマホで筒を触ったときに
  * ブラウザのスクロール操作と競合しにくい。
  */
-launcher.style.touchAction = "none";
+launcher.style.touchAction = &quot;none&quot;;
 
 
 launcher.addEventListener(
-    "pointerdown",
-    event => {
+    &quot;pointerdown&quot;,
+    event =&gt; {
 
         /*
          * 打ち上げ中は操作不可
@@ -1362,8 +1369,8 @@ launcher.addEventListener(
 
 
 launcher.addEventListener(
-    "pointermove",
-    event => {
+    &quot;pointermove&quot;,
+    event =&gt; {
 
         if (!tubeDragging) {
             return;
@@ -1452,13 +1459,13 @@ function endTubeDrag(event) {
 
 
 launcher.addEventListener(
-    "pointerup",
+    &quot;pointerup&quot;,
     endTubeDrag
 );
 
 
 launcher.addEventListener(
-    "pointercancel",
+    &quot;pointercancel&quot;,
     endTubeDrag
 );
 
@@ -1468,11 +1475,67 @@ launcher.addEventListener(
     ======================================== */
 
     fitLauncher();
-      window.addEventListener('resize', fitLauncher);
-      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fitLauncher).observe(field);
+      window.addEventListener(&#x27;resize&#x27;, fitLauncher);
+      if (typeof ResizeObserver !== &#x27;undefined&#x27;) new ResizeObserver(fitLauncher).observe(field);
   })();
 
-</script>
+&lt;/script&gt;
 
-</body>
-</html>
+&lt;/body&gt;
+&lt;/html&gt;"></iframe><div id="notice">iPhone特化テスト：センサー開始を押してください</div><div id="error"></div><div id="buttons"><button id="start">センサー開始</button><button id="reset">基準リセット</button></div>
+<script>
+(function(){
+ var launcherFrame=document.getElementById('launcherFrame'),scene=document.getElementById('scene'),values=document.getElementById('values'),notice=document.getElementById('notice'),error=document.getElementById('error');
+ var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var rawX=null,rawY=null,ay=null,beta=null,gamma=null,physical='未判定',pending='',pendingAt=0,started=false,rotation=0;
+ function num(x){return typeof x==='number'&&isFinite(x)?x.toFixed(2):'--'}
+ function angle(){return screen.orientation&&typeof screen.orientation.angle==='number'?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0)}
+ function render(){
+   var a=angle(),w=innerWidth,h=innerHeight,turn=(physical==='逆位置'?180:0)-a+(ios?180:0);
+   if(physical==='正位置'||physical==='逆位置')rotation=turn;
+   var sideways=Math.abs(((rotation%180)+180)%180-90)<25;
+   var scale=Math.min(1,(w-16)/(sideways?430:270),(h-100)/(sideways?270:430));scale=Math.max(.25,scale);
+   // Safariでも描画できるようCSS変数を使わずtransformを直接指定
+   scene.style.transform='translate(-50%, -50%) rotate('+rotation+'deg) scale('+scale+')';
+   var inverted=physical==='逆位置';
+   document.body.classList.toggle('launcher-active',inverted);
+   if(inverted){
+     var r=((rotation%180)+180)%180;
+     var sideways=r>45&&r<135;
+     var fw=sideways?h:w,fh=sideways?w:h;
+     launcherFrame.style.width=fw+'px';launcherFrame.style.height=fh+'px';
+     launcherFrame.style.transform='translate(-50%, -50%) rotate('+rotation+'deg)';
+   }
+   values.textContent='Y加速度: '+num(ay)+' m/s²\n自動回転: 直接取得不可\nOS方向: '+(screen.orientation?screen.orientation.type:'不明')+'\nOS角度: '+a+'°\n姿勢: '+physical+'\n重力X: '+num(rawX)+'\n重力Y: '+num(rawY)+'\nbeta: '+num(beta)+'\ngamma: '+num(gamma)+'\n補正: '+rotation+'°';
+ }
+ function onMotion(e){
+  var g=e.accelerationIncludingGravity;
+  if(g&&typeof g.y==='number'){
+   rawX=g.x;rawY=g.y;ay=e.acceleration&&typeof e.acceleration.y==='number'?e.acceleration.y:null;
+   // iPhone実機の結果に合わせ、Androidと同じ符号で正位置をY正として判定
+   var x=(g.x||0),y=g.y;
+   var next=Math.abs(y)>5&&Math.abs(y)>Math.abs(x)*1.25?(y>0?'正位置':'逆位置'):'横・水平';
+   if(next!==pending){pending=next;pendingAt=performance.now()}
+   if(performance.now()-pendingAt>350)physical=next;
+  }
+  render();
+ }
+ function onOrientation(e){beta=e.beta;gamma=e.gamma;render()}
+ document.getElementById('start').addEventListener('click',async function(){
+  try{
+   if(typeof DeviceMotionEvent==='undefined')throw Error('DeviceMotionEventがありません');
+   if(typeof DeviceMotionEvent.requestPermission==='function'){
+    var r=await DeviceMotionEvent.requestPermission();if(r!=='granted')throw Error('モーションセンサーが拒否されました');
+   }
+   if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+    var q=await DeviceOrientationEvent.requestPermission();if(q!=='granted')throw Error('姿勢センサーが拒否されました');
+   }
+   if(!started){window.addEventListener('devicemotion',onMotion);window.addEventListener('deviceorientation',onOrientation);started=true;}
+   notice.textContent='計測中：正位置・逆位置を試してください';document.getElementById('start').textContent='計測中';error.textContent='';
+  }catch(e){error.textContent=e.message+' / HTTPSで開いてください'}
+ });
+ document.getElementById('reset').addEventListener('click',function(){physical='未判定';pending='';rotation=0;render()});
+ window.addEventListener('resize',render);if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',render);
+ render();setInterval(render,250);
+})();
+</script></body></html>

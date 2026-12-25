@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>花火ランチャー</title>
 
 <style>
@@ -12,7 +12,9 @@
 
 body {
     margin: 0;
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
 
     background:
         radial-gradient(
@@ -35,33 +37,13 @@ body {
 .app {
     width: min(100%, 480px);
     margin: 0 auto;
-    padding: 18px;
-}
-
-
-/* ========================================
-   ヘッダー
-======================================== */
-
-header {
+    padding: max(8px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom));
+    height: 100%;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
 }
-
-.subtitle {
-    font-size: 11px;
-    letter-spacing: 0.24em;
-    color: #67e8f9;
-}
-
-h1 {
-    margin: 3px 0 0;
-    font-size: 22px;
-}
-
-
 
 
 /* ========================================
@@ -448,7 +430,7 @@ h1 {
 .fuse-sparks i:nth-child(1){transform:rotate(-75deg) translateY(-8px);animation-delay:-.12s}.fuse-sparks i:nth-child(2){transform:rotate(-35deg) translateY(-12px);animation-delay:-.28s}.fuse-sparks i:nth-child(3){transform:rotate(12deg) translateY(-15px);animation-delay:-.08s}.fuse-sparks i:nth-child(4){transform:rotate(55deg) translateY(-11px);animation-delay:-.33s}.fuse-sparks i:nth-child(5){transform:rotate(105deg) translateY(-9px);animation-delay:-.2s}
 @keyframes spark{from{opacity:1;scale:1}to{opacity:.3;scale:.5}}
 .fuse.lit .fuse-tip{background:radial-gradient(circle at 50% 65%,#fff0a0,#ff3b16 45%,#a00 85%);box-shadow:0 0 9px 4px #ff3b16a8}.fuse.lit .fuse-sparks{display:block}
-#igniteButton{display:block;width:100%;margin-top:10px;padding:12px;border:1px solid #c18b46;border-radius:14px;background:#312419;color:#ffe2ac;font-size:16px;font-weight:800;cursor:pointer}#igniteButton[aria-pressed="true"]{background:#63231c;border-color:#ff8d3e;color:#fff1d5}
+#igniteButton{display:block;width:100%;margin-top:0;padding:clamp(9px,1.6dvh,12px);border:1px solid #c18b46;border-radius:14px;background:#312419;color:#ffe2ac;font-size:16px;font-weight:800;cursor:pointer}#igniteButton[aria-pressed="true"]{background:#63231c;border-color:#ff8d3e;color:#fff1d5}
 
 
 /* ========================================
@@ -532,9 +514,9 @@ input[type="range"] {
 #launchButton {
     width: 100%;
 
-    margin-top: 17px;
+    margin-top: 0;
 
-    padding: 17px;
+    padding: clamp(10px, 2dvh, 17px);
 
     border: 0;
 
@@ -678,24 +660,8 @@ input[type="range"] {
 ======================================== */
 
 @media (max-width: 400px) {
-
-    .app {
-        padding: 12px;
-    }
-
-    .field {
-        height: 450px;
-    }
-
-    h1 {
-        font-size: 19px;
-    }
-
-    .choice-ball {
-        width: 40px;
-        height: 40px;
-    }
-
+    .app { padding-left: 8px; padding-right: 8px; }
+    .guide { font-size: 12px; }
 }
 
 </style>
@@ -705,29 +671,6 @@ input[type="range"] {
 <body>
 
 <div class="app">
-
-    <!-- ===================================
-         HEADER
-    ==================================== -->
-
-    <header>
-
-        <div>
-
-            <div class="subtitle">
-                HANABI LAUNCHER
-            </div>
-
-            <h1>
-                花火を打ち上げよう
-            </h1>
-
-        </div>
-
-
-        
-
-    </header>
 
 
 
@@ -952,6 +895,14 @@ input[type="range"] {
        首振り
     ======================================== */
 
+    let launcherScale = 1;
+    const field = document.querySelector('.field');
+    function fitLauncher() {
+        const available = field.clientHeight;
+        const bottom = parseFloat(getComputedStyle(launcher).bottom) || 42;
+        launcherScale = Math.max(0.35, Math.min(1, (available - bottom - 35) / 300));
+        updateAngle();
+    }
     function updateAngle() {
 
         let angle =
@@ -973,7 +924,7 @@ input[type="range"] {
         launcher.style.transform =
             `
             translateX(-50%)
-            rotate(${angle}deg)
+            rotate(${angle}deg) scale(${launcherScale})
             `;
 
 
@@ -1516,10 +1467,10 @@ launcher.addEventListener(
        初期化
     ======================================== */
 
-    updateAngle();
-
-
-})();
+    fitLauncher();
+      window.addEventListener('resize', fitLauncher);
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fitLauncher).observe(field);
+  })();
 
 </script>
 
