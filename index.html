@@ -4,7 +4,7 @@
 .direction{position:absolute;font-size:20px}.up{top:4px;left:50%;transform:translateX(-50%)}.down{bottom:4px;left:50%;transform:translateX(-50%)}.left{top:44%;left:5px}.right{top:44%;right:5px}
 #fish{position:absolute;left:70px;top:50px;width:130px;height:95px;background:#1b2a46;display:flex;justify-content:center;align-items:center;font-size:58px}#panel{position:absolute;left:70px;top:160px;width:130px;height:210px;background:#4779c6;padding:9px;font-size:11px;line-height:1.4;overflow:hidden}#panel b{display:block;text-align:center;margin-bottom:5px;font-size:13px}#values{white-space:pre-wrap;overflow-wrap:anywhere}
 #notice{position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;text-align:center;font-size:12px}#buttons{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:8px}button{border:0;border-radius:8px;padding:10px;background:#fff;color:#062665;font-weight:bold}#error{position:fixed;top:35px;left:8px;right:8px;text-align:center;font-size:11px;color:#ffe09a}
-#launcherFrame{position:fixed;left:50%;top:50%;border:0;display:none;transform-origin:center;z-index:2}body.launcher-active #scene{display:none}body.launcher-active #launcherFrame{display:block}body.launcher-active #notice,body.launcher-active #buttons,body.launcher-active #error{display:none}</style></head><body><div id="scene"><div class="direction up">上</div><div class="direction left">左</div><div class="direction right">右</div><div id="fish">🐟</div><div id="panel"><b>色々なパラメータ</b><div id="values">センサー待機中</div></div><div class="direction down">下</div></div><iframe id="launcherFrame" title="花火ランチャー" srcdoc="&lt;!DOCTYPE html&gt;
+#launcherFrame{position:fixed;left:50%;top:50%;border:0;display:none;transform-origin:center;z-index:2}body.launcher-active #scene{display:none}body.launcher-active #launcherFrame{display:block}body.launcher-active #notice,body.launcher-active #error{display:none}#startOverlay{position:fixed;inset:0;background:#062665;display:flex;align-items:center;justify-content:center;z-index:100;padding:24px}#startOverlay button{font-size:clamp(23px,6vw,34px);line-height:1.6;white-space:pre-line;padding:28px 20px;width:min(100%,420px);border-radius:22px;cursor:pointer}body.started #startOverlay{display:none}#buttons{display:none!important}</style></head><body><div id="scene"><div class="direction up">上</div><div class="direction left">左</div><div class="direction right">右</div><div id="fish">🐟</div><div id="panel"><b>色々なパラメータ</b><div id="values">センサー待機中</div></div><div class="direction down">下</div></div><iframe id="launcherFrame" title="花火ランチャー" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;ja&quot;&gt;
 &lt;head&gt;
 &lt;meta charset=&quot;UTF-8&quot;&gt;
@@ -670,7 +670,7 @@ input[type=&quot;range&quot;] {
     .guide { font-size: 12px; }
 }
 
-#instruction{flex:0 0 auto;text-align:center;background:#263e64;border-radius:14px;padding:15px;color:white;font-size:27px;font-weight:800}#samples{font-size:12px;font-weight:500;margin-top:6px}.angle-control input{display:none}#launcher,.angle-control{pointer-events:none!important}#status{display:none}&lt;/style&gt;
+#launchButton[hidden],#igniteButton[hidden]{display:none!important}#instruction{flex:0 0 auto;text-align:center;background:#263e64;border-radius:14px;padding:15px;color:white;font-size:27px;font-weight:800}#samples{font-size:12px;font-weight:500;margin-top:6px}.angle-control input{display:none}#launcher,.angle-control{pointer-events:none!important}#status{display:none}&lt;/style&gt;
 &lt;/head&gt;
 
 
@@ -802,8 +802,8 @@ input[type=&quot;range&quot;] {
          打ち上げ
     ==================================== --&gt;
 
-    &lt;button id=&quot;launchButton&quot; hidden type=&quot;button&quot;&gt;&lt;/button&gt;
-&lt;button id=&quot;igniteButton&quot; hidden type=&quot;button&quot;&gt;&lt;/button&gt;&lt;div id=&quot;instruction&quot;&gt;しゃがんで&lt;div id=&quot;samples&quot;&gt;判定値: --&lt;/div&gt;&lt;/div&gt;
+    &lt;button id=&quot;launchButton&quot; hidden&gt;&lt;/button&gt;
+&lt;button id=&quot;igniteButton&quot; hidden&gt;&lt;/button&gt;&lt;div id=&quot;instruction&quot;&gt;&lt;span id=&quot;instructionText&quot;&gt;しゃがんで&lt;/span&gt;&lt;div id=&quot;samples&quot;&gt;判定値: --&lt;/div&gt;&lt;/div&gt;
 
 
     &lt;div
@@ -1468,15 +1468,14 @@ launcher.addEventListener(
        初期化
     ======================================== */
 
-    const instruction=document.getElementById(&#x27;instruction&#x27;),samples=document.getElementById(&#x27;samples&#x27;);
-    function ignite(on){fuse.classList.toggle(&#x27;lit&#x27;,on);instruction.firstChild.textContent=on?&#x27;立って発射！&#x27;:&#x27;しゃがんで&#x27;;}
+    const instructionText=document.getElementById(&#x27;instructionText&#x27;),samples=document.getElementById(&#x27;samples&#x27;);
     window.addEventListener(&#x27;message&#x27;,e=&gt;{
       if(e.source!==parent||!e.data||e.data.type!==&#x27;motion&#x27;)return;
       const d=e.data;
       if(d.action===&#x27;tilt&#x27;&amp;&amp;!launching){slider.value=d.angle;updateAngle()}
-      if(d.action===&#x27;crouch&#x27;)ignite(true);
-      if(d.action===&#x27;launch&#x27;){ignite(false);launchFirework()}
-      if(d.action===&#x27;reset&#x27;)ignite(false);
+      if(d.action===&#x27;crouch&#x27;){fuse.classList.add(&#x27;lit&#x27;);instructionText.textContent=&#x27;立って発射！&#x27;}
+      if(d.action===&#x27;launch&#x27;){fuse.classList.remove(&#x27;lit&#x27;);instructionText.textContent=&#x27;しゃがんで&#x27;;launchFirework()}
+      if(d.action===&#x27;reset&#x27;){fuse.classList.remove(&#x27;lit&#x27;);instructionText.textContent=&#x27;しゃがんで&#x27;}
       if(d.action===&#x27;samples&#x27;)samples.textContent=d.label+&#x27;：&#x27;+d.values.map(v=&gt;v.toFixed(2)).join(&#x27; / &#x27;)+&#x27; m/s²&#x27;;
       if(d.action===&#x27;fireid&#x27;){const id=d.id;if(id&gt;=1&amp;&amp;id&lt;=16)fireball.style.background=colors[(id-1)%4]}
     });
@@ -1489,7 +1488,8 @@ launcher.addEventListener(
 &lt;/script&gt;
 
 &lt;/body&gt;
-&lt;/html&gt;"></iframe><div id="notice">iPhone特化テスト：センサー開始を押してください</div><div id="error"></div><div id="buttons"><button id="start">センサー開始</button><button id="reset">基準リセット</button></div>
+&lt;/html&gt;"></iframe><div id="startOverlay"><button id="activate" type="button">センサーを有効にして
+スタート！</button></div><div id="notice">iPhone特化テスト：センサー開始を押してください</div><div id="error"></div><div id="buttons"><button id="start">センサー開始</button><button id="reset">基準リセット</button></div>
 <script>
 (function(){
  var frame=document.getElementById('launcherFrame'),scene=document.getElementById('scene'),values=document.getElementById('values'),notice=document.getElementById('notice'),error=document.getElementById('error');
@@ -1510,7 +1510,7 @@ launcher.addEventListener(
    values.textContent='Y加速度: '+num(ay)+' m/s²\n自動回転: 直接取得不可\nOS方向: '+(screen.orientation?screen.orientation.type:'不明')+'\nOS角度: '+a+'°\n姿勢: '+physical+'\n重力X: '+num(rawX)+'\n重力Y: '+num(rawY)+'\nbeta: '+num(beta)+'\ngamma: '+num(gamma)+'\n補正: '+rotation+'°';
  }
 
- var phase='normal',windowSamples=[],waitUntil=0,doneUntil=0,lastMode=false,lastSample=0,lockedAngle=0,ready=false;
+ var phase='normal',windowSamples=[],waitUntil=0,doneUntil=0,lastMode=false,lastSample=0,ready=false;
  const fireIdRaw=new URLSearchParams(location.search).get('fireid');
  const fireId=/^(?:[1-9]|1[0-6])$/.test(fireIdRaw||'')?Number(fireIdRaw):1;
  function send(action,data={}){if(ready)frame.contentWindow.postMessage({type:'motion',action,...data},'*')}
@@ -1523,24 +1523,18 @@ launcher.addEventListener(
   const now=performance.now();if(now-lastSample<20)return;lastSample=now;
   const y=-accel;
   if(phase==='normal'){
-   lockedAngle=Math.max(-30,Math.min(30,Math.atan2(g.x||0,Math.abs(g.y)||0.01)*180/Math.PI));
-   send('tilt',{angle:lockedAngle});
+   let tilt=Math.atan2(g.x||0,Math.abs(g.y)||0.01)*180/Math.PI;
+   // iPhoneだけ筒の左右方向を反転。
+   if(ios)tilt=-tilt;
+   send('tilt',{angle:Math.max(-30,Math.min(30,tilt))});
    windowSamples.push(y);
-   if(windowSamples.length===5){
-    const good=windowSamples.filter(v=>v< -3);
-    if(good.length>=3){phase='wait';waitUntil=now+500;send('crouch');send('samples',{label:'しゃがみ',values:good.slice(0,3)})}
-    windowSamples=[];
-   }
+   if(windowSamples.length===5){const good=windowSamples.filter(v=>v< -2);if(good.length>=3){phase='wait';waitUntil=now+500;send('crouch');send('samples',{label:'しゃがみ',values:good.slice(0,3)})}windowSamples=[]}
   }else if(phase==='wait'){
    if(now>=waitUntil){phase='launch';windowSamples=[]}
   }else if(phase==='launch'){
    windowSamples.push(y);
-   if(windowSamples.length===5){
-    const good=windowSamples.filter(v=>v>6);
-    if(good.length>=3){phase='done';doneUntil=now+1000;send('samples',{label:'発射',values:good.slice(0,3)});send('launch')}
-    windowSamples=[];
-   }
-  }else if(phase==='done'&&now>=doneUntil){resetMotion()}
+   if(windowSamples.length===5){const good=windowSamples.filter(v=>v>5);if(good.length>=3){phase='done';doneUntil=now+1000;send('samples',{label:'発射',values:good.slice(0,3)});send('launch')}windowSamples=[]}
+  }else if(phase==='done'&&now>=doneUntil)resetMotion();
  }
 
  function onMotion(e){
@@ -1550,12 +1544,9 @@ launcher.addEventListener(
    // iPhone実機の結果に合わせ、Androidと同じ符号で正位置をY正として判定
    var x=(g.x||0),y=g.y;
    var currentlyInverted=ios?physical==='正位置':physical==='逆位置';
-   var uprightY=ios?-y:y;
    var tilt=Math.atan2(Math.abs(x),Math.abs(y))*180/Math.PI;
    var signMode=y>0?'正位置':'逆位置';
-   var next;
-   if(currentlyInverted && signMode===(ios?'正位置':'逆位置') && tilt<=60 && Math.abs(y)>0.1)next=signMode;
-   else next=Math.abs(y)>5&&Math.abs(y)>Math.abs(x)*1.25?signMode:'横・水平';
+   var next=(currentlyInverted&&signMode===(ios?'正位置':'逆位置')&&tilt<=60&&Math.abs(y)>0.1)?signMode:(Math.abs(y)>5&&Math.abs(y)>Math.abs(x)*1.25?signMode:'横・水平');
    if(next!==pending){pending=next;pendingAt=performance.now()}
    if(performance.now()-pendingAt>350)physical=next;
   }
@@ -1563,20 +1554,25 @@ launcher.addEventListener(
   render();
  }
  function onOrientation(e){beta=e.beta;gamma=e.gamma;render()}
- document.getElementById('start').addEventListener('click',async function(){
+ document.getElementById('activate').addEventListener('click',async function(){
+  const button=this;button.disabled=true;
+  let failure='';
   try{
-   if(typeof DeviceMotionEvent==='undefined')throw Error('DeviceMotionEventがありません');
+   if(typeof DeviceMotionEvent==='undefined')throw Error('このブラウザーはモーションセンサーに対応していません');
    if(typeof DeviceMotionEvent.requestPermission==='function'){
-    var r=await DeviceMotionEvent.requestPermission();if(r!=='granted')throw Error('モーションセンサーが拒否されました');
+     const result=await DeviceMotionEvent.requestPermission();
+     if(result!=='granted')throw Error('モーションセンサーの使用が許可されませんでした');
    }
    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-    var q=await DeviceOrientationEvent.requestPermission();if(q!=='granted')throw Error('姿勢センサーが拒否されました');
+     const result=await DeviceOrientationEvent.requestPermission();
+     if(result!=='granted')throw Error('姿勢センサーの使用が許可されませんでした');
    }
    if(!started){window.addEventListener('devicemotion',onMotion);window.addEventListener('deviceorientation',onOrientation);started=true;}
-   notice.textContent='計測中：正位置・逆位置を試してください';document.getElementById('start').textContent='計測中';error.textContent='';
-  }catch(e){error.textContent=e.message+' / HTTPSで開いてください'}
+  }catch(e){failure=e.message||String(e)}
+  document.body.classList.add('started');
+  if(failure){alert('センサーを有効にできませんでした。\n'+failure+'\n通常画面は引き続き利用できます。');}
+  render();
  });
- document.getElementById('reset').addEventListener('click',function(){physical='未判定';pending='';rotation=0;render()});
  window.addEventListener('resize',render);if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',render);
  render();setInterval(render,250);
 })();
