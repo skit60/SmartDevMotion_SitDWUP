@@ -671,6 +671,9 @@ input[type=&quot;range&quot;] {
     .guide { font-size: 12px; }
 }
 
+#motionInstruction{flex:0 0 auto;text-align:center;padding:clamp(13px,3dvh,24px);border-radius:16px;background:#263e64;color:#fff;font-weight:900;font-size:clamp(23px,6vw,32px)}
+.angle-control input{display:none} .angle-control{bottom:10px} #status{display:none}
+#launcher{pointer-events:none!important} .angle-control{pointer-events:none}
 &lt;/style&gt;
 &lt;/head&gt;
 
@@ -799,17 +802,7 @@ input[type=&quot;range&quot;] {
 
 
 
-    &lt;!-- ===================================
-         打ち上げ
-    ==================================== --&gt;
-
-    &lt;button
-        id=&quot;launchButton&quot;
-        type=&quot;button&quot;
-    &gt;
-        ↑ スワイプして打ち上げ
-    &lt;/button&gt;
-&lt;button id=&quot;igniteButton&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;着火&lt;/button&gt;
+    &lt;button id=&quot;launchButton&quot; hidden type=&quot;button&quot;&gt;&lt;/button&gt;&lt;button id=&quot;igniteButton&quot; hidden type=&quot;button&quot;&gt;&lt;/button&gt;&lt;div id=&quot;motionInstruction&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;しゃがんで&lt;/div&gt;
 
 
     &lt;div
@@ -959,10 +952,7 @@ input[type=&quot;range&quot;] {
     }
 
 
-    slider.addEventListener(
-        &quot;input&quot;,
-        updateAngle
-    );
+
 
 
 
@@ -1474,7 +1464,33 @@ launcher.addEventListener(
        初期化
     ======================================== */
 
-    fitLauncher();
+      const motionInstruction=document.getElementById(&#x27;motionInstruction&#x27;);
+      function setIgnition(on){
+        fuse.classList.toggle(&#x27;lit&#x27;,!!on);
+        igniteButton.setAttribute(&#x27;aria-pressed&#x27;,String(!!on));
+        motionInstruction.textContent=on?&#x27;立って発射！&#x27;:&#x27;しゃがんで&#x27;;
+        motionInstruction.style.background=on?&#x27;#a13b20&#x27;:&#x27;#263e64&#x27;;
+      }
+      window.addEventListener(&#x27;message&#x27;,event=&gt;{
+        if(event.source!==window.parent || !event.data || event.data.type!==&#x27;motionControl&#x27;)return;
+        const d=event.data;
+        if(d.action===&#x27;tilt&#x27; &amp;&amp; !launching){
+          slider.value=String(Math.max(-30,Math.min(30,Number(d.angle)||0)));
+          updateAngle();
+        } else if(d.action===&#x27;crouch&#x27;){
+          setIgnition(true);
+        } else if(d.action===&#x27;launch&#x27;){
+          setIgnition(false);
+          launchFirework();
+        } else if(d.action===&#x27;reset&#x27;){
+          setIgnition(false);
+        } else if(d.action===&#x27;fireid&#x27;){
+          const id=Number(d.fireid);
+          if(Number.isInteger(id)&amp;&amp;id&gt;=1&amp;&amp;id&lt;=16)fireball.style.background=colors[(id-1)%4];
+        }
+      });
+      slider.min=&#x27;-30&#x27;;slider.max=&#x27;30&#x27;;
+      fitLauncher();
       window.addEventListener(&#x27;resize&#x27;, fitLauncher);
       if (typeof ResizeObserver !== &#x27;undefined&#x27;) new ResizeObserver(fitLauncher).observe(field);
   })();
@@ -1509,6 +1525,57 @@ launcher.addEventListener(
    }
    values.textContent='Y加速度: '+num(ay)+' m/s²\n自動回転: 直接取得不可\nOS方向: '+(screen.orientation?screen.orientation.type:'不明')+'\nOS角度: '+a+'°\n姿勢: '+physical+'\n重力X: '+num(rawX)+'\n重力Y: '+num(rawY)+'\nbeta: '+num(beta)+'\ngamma: '+num(gamma)+'\n補正: '+rotation+'°';
  }
+
+ // 逆位置センサーモード: 5サンプル中3回でしゃがみ/発射を判定。
+ // しゃがみ成立後500msは入力を捨て、発射後1秒は再判定しない。
+ var motionPhase='normal',motionSamples=[],waitUntil=0,doneUntil=0,lastSample=0,lockedAngle=0,currentAngle=0;
+ var lastMode=false,frameReady=false;
+ var fireIdRaw=new URLSearchParams(location.search).get('fireid');
+ var fireId=/^(?:[1-9]|1[0-6])$/.test(fireIdRaw||'')?Number(fireIdRaw):1;
+ function send(action,extra){
+   if(!frameReady)return;
+   launcherFrame.contentWindow.postMessage(Object.assign({type:'motionControl',action:action},extra||{}),'*');
+ }
+ launcherFrame.addEventListener('load',function(){frameReady=true;send('fireid',{fireid:fireId});send('reset');});
+ function resetMotion(){motionPhase='normal';motionSamples=[];send('reset');}
+ function handleMotion(now,gravityX,gravityY,accelY,inverted){
+   if(inverted!==lastMode){lastMode=inverted;resetMotion();}
+   if(!inverted||typeof accelY!=='number')return;
+   if(now-lastSample<20)return;
+   lastSample=now;
+   // 逆さ持ちのY加速度を反転。
+   var y=-accelY;
+   // 重力方向から端末左右の傾斜を求める。上を0度として±30度。
+   if(typeof gravityX==='number'&&typeof gravityY==='number'){
+     currentAngle=Math.max(-30,Math.min(30,Math.atan2(gravityX,Math.abs(gravityY))*180/Math.PI));
+   }
+   if(motionPhase==='normal'){
+     send('tilt',{angle:currentAngle});
+     motionSamples.push(y);
+     if(motionSamples.length>=5){
+       var down=motionSamples.filter(v=>v< -2.0).length;
+       motionSamples=[];
+       if(down>=3){
+         motionPhase='wait';waitUntil=now+500;
+         lockedAngle=currentAngle;
+         send('tilt',{angle:lockedAngle});send('crouch');
+       }
+     }
+   }else if(motionPhase==='wait'){
+     if(now>=waitUntil){motionPhase='launch';motionSamples=[];}
+   }else if(motionPhase==='launch'){
+     motionSamples.push(y);
+     if(motionSamples.length>=5){
+       var up=motionSamples.filter(v=>v>5.0).length;
+       motionSamples=[];
+       if(up>=3){
+         motionPhase='done';doneUntil=now+1000;
+         send('launch');
+       }
+     }
+   }else if(motionPhase==='done'&&now>=doneUntil){resetMotion();}
+ }
+
  function onMotion(e){
   var g=e.accelerationIncludingGravity;
   if(g&&typeof g.y==='number'){
@@ -1519,6 +1586,8 @@ launcher.addEventListener(
    if(next!==pending){pending=next;pendingAt=performance.now()}
    if(performance.now()-pendingAt>350)physical=next;
   }
+  var inverted=ios ? physical==='正位置' : physical==='逆位置';
+  handleMotion(performance.now(),g&&g.x,g&&g.y,ay,inverted);
   render();
  }
  function onOrientation(e){beta=e.beta;gamma=e.gamma;render()}
