@@ -404,7 +404,17 @@ h1 {
    首振り軸
 ======================================== */
 
-.fuse{position:absolute;left:49px;bottom:-25px;width:12px;height:66px;transform:rotate(24deg);transform-origin:50% 0;z-index:6;pointer-events:none}
+.fuse {
+    position: absolute;
+    left: 49px;
+    bottom: -25px;
+    width: 12px;
+    height: 66px;
+    transform: rotate(24deg);
+    transform-origin: 50% 0;
+    z-index: 1;
+    pointer-events: none;
+}
 .fuse-rope {
     position: absolute;
     top: 0;
@@ -432,8 +442,8 @@ h1 {
 
     z-index: 1;
 }
-.fuse-tip{position:absolute;left:0;bottom:0;width:12px;height:15px;border-radius:6px;background:linear-gradient(90deg,#090909,#303030 45%,#050505);transition:background .15s,box-shadow .15s}
-.fuse-sparks{display:none;position:absolute;left:7px;bottom:-8px;width:0;height:0;transform:rotate(180deg)}
+.fuse-tip{position:absolute;left:0;bottom:0;width:12px;height:15px;border-radius:6px;background:linear-gradient(90deg,#090909,#303030 45%,#050505);transition:background .15s,box-shadow .15s;    z-index:2;}
+.fuse-sparks{display:none;position:absolute;left:7px;bottom:-8px;width:0;height:0;transform:rotate(180deg);z-index:3;}
 .fuse-sparks i{position:absolute;left:-2px;top:-2px;width:4px;height:14px;border-radius:50%;background:linear-gradient(#fff8b8,#ffab16 60%,transparent);transform-origin:50% 100%;animation:spark .42s ease-out infinite alternate;filter:drop-shadow(0 0 3px #ff7200)}
 .fuse-sparks i:nth-child(1){transform:rotate(-75deg) translateY(-8px);animation-delay:-.12s}.fuse-sparks i:nth-child(2){transform:rotate(-35deg) translateY(-12px);animation-delay:-.28s}.fuse-sparks i:nth-child(3){transform:rotate(12deg) translateY(-15px);animation-delay:-.08s}.fuse-sparks i:nth-child(4){transform:rotate(55deg) translateY(-11px);animation-delay:-.33s}.fuse-sparks i:nth-child(5){transform:rotate(105deg) translateY(-9px);animation-delay:-.2s}
 @keyframes spark{from{opacity:1;scale:1}to{opacity:.3;scale:.5}}
