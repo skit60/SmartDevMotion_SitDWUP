@@ -1570,7 +1570,34 @@ launcher.addEventListener(
        source.start();ignitionSource=source;ignitionGain=gain;
      }catch(e){}
    }
- function send(action,data={}){if(action==='crouch')playIgnition();else if(action==='launch'||action==='reset')stopIgnition();if(ready)frame.contentWindow.postMessage({type:'motion',action,...data},'*')}
+ // Short launch burst only. The rising whistle is intentionally omitted.
+ function playLaunchBurst(){
+   if(!audioCtx||audioCtx.state!=='running')return;
+   try{
+     var t=audioCtx.currentTime,rate=audioCtx.sampleRate,duration=0.24;
+     var buffer=audioCtx.createBuffer(1,Math.ceil(rate*duration),rate);
+     var a=buffer.getChannelData(0);
+     for(var i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+     var noise=audioCtx.createBufferSource();noise.buffer=buffer;
+     var filter=audioCtx.createBiquadFilter();filter.type='lowpass';
+     filter.frequency.setValueAtTime(2200,t);
+     filter.frequency.exponentialRampToValueAtTime(280,t+duration);
+     var gain=audioCtx.createGain();gain.gain.setValueAtTime(0.001,t);
+     gain.gain.linearRampToValueAtTime(0.5,t+0.012);
+     gain.gain.exponentialRampToValueAtTime(0.001,t+duration);
+     noise.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);
+     noise.start(t);noise.stop(t+duration);
+     var osc=audioCtx.createOscillator(),bass=audioCtx.createGain();
+     osc.type='sine';osc.frequency.setValueAtTime(125,t);
+     osc.frequency.exponentialRampToValueAtTime(55,t+0.17);
+     bass.gain.setValueAtTime(0.001,t);
+     bass.gain.linearRampToValueAtTime(0.28,t+0.012);
+     bass.gain.exponentialRampToValueAtTime(0.001,t+0.18);
+     osc.connect(bass);bass.connect(audioCtx.destination);
+     osc.start(t);osc.stop(t+0.19);
+   }catch(e){}
+ }
+ function send(action,data={}){if(action==='crouch')playIgnition();else if(action==='launch'){stopIgnition();playLaunchBurst();}else if(action==='reset')stopIgnition();if(ready)frame.contentWindow.postMessage({type:'motion',action,...data},'*')}
  frame.addEventListener('load',()=>{ready=true;send('fireid',{id:fireId});send('reset')});
  function resetMotion(){phase='normal';windowSamples=[];send('reset')}
  function processMotion(g,accel){
