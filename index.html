@@ -1527,7 +1527,7 @@ launcher.addEventListener(
    send('tilt',{angle:lockedAngle});
    windowSamples.push(y);
    if(windowSamples.length===5){
-    const good=windowSamples.filter(v=>v< -2);
+    const good=windowSamples.filter(v=>v< -3);
     if(good.length>=3){phase='wait';waitUntil=now+500;send('crouch');send('samples',{label:'しゃがみ',values:good.slice(0,3)})}
     windowSamples=[];
    }
@@ -1536,7 +1536,7 @@ launcher.addEventListener(
   }else if(phase==='launch'){
    windowSamples.push(y);
    if(windowSamples.length===5){
-    const good=windowSamples.filter(v=>v>5);
+    const good=windowSamples.filter(v=>v>6);
     if(good.length>=3){phase='done';doneUntil=now+1000;send('samples',{label:'発射',values:good.slice(0,3)});send('launch')}
     windowSamples=[];
    }
