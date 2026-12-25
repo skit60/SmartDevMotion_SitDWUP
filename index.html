@@ -412,9 +412,24 @@ h1 {
     bottom: 6px;
     left: 1px;
 
-    background: #d9b77b;
-    border: 1px solid #76512c;
     border-radius: 7px;
+    border: 1px solid #76512c;
+
+    background-color: #b48a55;
+    background-image: repeating-linear-gradient(
+        155deg,
+        #77532e 0px,
+        #77532e 3px,
+        #d9b77b 4px,
+        #e9ce94 6px,
+        #a27642 8px,
+        #77532e 10px
+    );
+
+    box-shadow:
+        inset 2px 0 2px rgba(246,223,170,0.47),
+        2px 2px 3px rgba(0,0,0,0.53);
+
     z-index: 1;
 }
 .fuse-tip{position:absolute;left:0;bottom:0;width:12px;height:15px;border-radius:6px;background:linear-gradient(90deg,#090909,#303030 45%,#050505);transition:background .15s,box-shadow .15s}
