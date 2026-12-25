@@ -25,9 +25,9 @@
   var g=e.accelerationIncludingGravity;
   if(g&&typeof g.y==='number'){
    rawX=g.x;rawY=g.y;ay=e.acceleration&&typeof e.acceleration.y==='number'?e.acceleration.y:null;
-   // Gemini版に合わせてiOSのみ符号反転し、正位置をY負として判定
-   var x=(g.x||0)*(ios?-1:1),y=g.y*(ios?-1:1);
-   var next=Math.abs(y)>5&&Math.abs(y)>Math.abs(x)*1.25?(y>0?'逆位置':'正位置'):'横・水平';
+   // iPhone実機の結果に合わせ、Androidと同じ符号で正位置をY正として判定
+   var x=(g.x||0),y=g.y;
+   var next=Math.abs(y)>5&&Math.abs(y)>Math.abs(x)*1.25?(y>0?'正位置':'逆位置'):'横・水平';
    if(next!==pending){pending=next;pendingAt=performance.now()}
    if(performance.now()-pendingAt>350)physical=next;
   }
