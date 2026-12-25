@@ -13,7 +13,7 @@
  function num(x){return typeof x==='number'&&isFinite(x)?x.toFixed(2):'--'}
  function angle(){return screen.orientation&&typeof screen.orientation.angle==='number'?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0)}
  function render(){
-   var a=angle(),w=innerWidth,h=innerHeight,turn=(physical==='逆位置'?180:0)-a;
+   var a=angle(),w=innerWidth,h=innerHeight,turn=(physical==='逆位置'?180:0)-a+(ios?180:0);
    if(physical==='正位置'||physical==='逆位置')rotation=turn;
    var sideways=Math.abs(((rotation%180)+180)%180-90)<25;
    var scale=Math.min(1,(w-16)/(sideways?430:270),(h-100)/(sideways?270:430));scale=Math.max(.25,scale);
