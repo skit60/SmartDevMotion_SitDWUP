@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>花火ランチャー</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    background:
+        radial-gradient(
+            circle at 50% 20%,
+            #142433 0,
+            #070b10 45%,
+            #020305 100%
+        );
+
+    color: white;
+
+    font-family:
+        system-ui,
+        -apple-system,
+        "Segoe UI",
+        "Noto Sans JP",
+        sans-serif;
+}
+
+.app {
+    width: min(100%, 480px);
+    margin: 0 auto;
+    padding: 18px;
+}
+
+
+/* ========================================
+   ヘッダー
+======================================== */
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.subtitle {
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    color: #67e8f9;
+}
+
+h1 {
+    margin: 3px 0 0;
+    font-size: 22px;
+}
+
+
+
+
+/* ========================================
+   メインフィールド
+======================================== */
+
+.field {
+    position: relative;
+
+    height: 470px;
+
+    overflow: hidden;
+
+    border-radius: 28px;
+    border: 1px solid #334155;
+
+    background:
+        radial-gradient(
+            circle at 50% 30%,
+            #162737 0%,
+            #080d13 55%,
+            #020304 100%
+        );
+}
+
+.guide {
+    position: absolute;
+
+    top: 16px;
+
+    width: 100%;
+
+    text-align: center;
+
+    color: #cbd5e1;
+
+    font-size: 14px;
+}
+
+
+/* ========================================
+   ランチャー
+======================================== */
+
+#launcher {
+    position: absolute;
+
+    left: 50%;
+    bottom: 80px;
+
+    width: 102px;
+    height: 300px;
+
+    /*
+       筒の根元近くを中心にして
+       左右に首振り
+    */
+    transform-origin: 50% 88%;
+
+    transform:
+        translateX(-50%)
+        rotate(0deg);
+
+    transition:
+        transform 0.08s linear;
+}
+
+
+/* ========================================
+   透明筒
+
+   重要:
+   筒本体は出口の楕円より下から開始する。
+   これによって縦線が出口の楕円に
+   食い込まないようにしている。
+======================================== */
+
+.tube {
+    position: absolute;
+
+    left: 0;
+
+    /*
+       以前より少し下げる
+    */
+    top: 39px;
+
+    width: 102px;
+    height: 227px;
+
+    /*
+       上端の線は描かない
+    */
+    border-top: none;
+
+    border-left:
+        2px solid rgba(220,245,255,0.65);
+
+    border-right:
+        2px solid rgba(220,245,255,0.55);
+
+    border-bottom:
+        2px solid rgba(220,245,255,0.55);
+
+    border-radius:
+        0 0 36px 36px;
+
+    /*
+       透明アクリルパイプ風
+    */
+    background:
+        linear-gradient(
+            90deg,
+
+            rgba(140,210,240,0.06) 0%,
+
+            rgba(235,250,255,0.28) 12%,
+
+            rgba(255,255,255,0.08) 30%,
+
+            rgba(255,255,255,0.03) 55%,
+
+            rgba(210,245,255,0.24) 84%,
+
+            rgba(120,200,240,0.06) 100%
+        );
+
+    box-shadow:
+
+        inset 7px 0 12px
+            rgba(255,255,255,0.12),
+
+        inset -7px 0 12px
+            rgba(130,210,250,0.10),
+
+        0 0 22px
+            rgba(80,190,230,0.08);
+
+    backdrop-filter: blur(1px);
+
+    z-index: 2;
+}
+
+
+/* ========================================
+   筒の光沢
+======================================== */
+
+.tube::before {
+    content: "";
+
+    position: absolute;
+
+    left: 13px;
+    top: 8px;
+
+    width: 10px;
+    height: 185px;
+
+    border-radius: 50%;
+
+    background:
+        linear-gradient(
+            to bottom,
+
+            rgba(255,255,255,0.38),
+
+            rgba(255,255,255,0.07)
+        );
+
+    filter: blur(1px);
+}
+
+
+/* ========================================
+   花火玉
+
+   tubeより上、
+   glass-frontより下に配置することで
+
+   「透明筒の中に入っている」
+
+   ように見せる。
+======================================== */
+
+#fireball {
+    position: absolute;
+
+    left: 21px;
+    bottom: 45px;
+
+    width: 60px;
+    height: 60px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle at 32% 28%,
+
+            #ff9e90 0%,
+            #ec2835 25%,
+            #a40718 58%,
+            #3b0208 100%
+        );
+
+    box-shadow:
+
+        0 0 20px
+            rgba(255,50,60,0.35),
+
+        inset -8px -9px 15px
+            rgba(0,0,0,0.38);
+
+    z-index: 3;
+}
+
+
+/* ========================================
+   透明筒 前面
+
+   花火玉の前に薄い透明層を重ねる。
+======================================== */
+
+.glass-front {
+    pointer-events: none;
+
+    position: absolute;
+
+    left: 0;
+    top: 39px;
+
+    width: 102px;
+    height: 227px;
+
+    border-radius:
+        0 0 36px 36px;
+
+    z-index: 5;
+
+    background:
+        linear-gradient(
+            100deg,
+
+            rgba(255,255,255,0.12),
+
+            rgba(255,255,255,0.01) 35%,
+
+            rgba(255,255,255,0.04) 65%,
+
+            rgba(210,245,255,0.12)
+        );
+}
+
+
+/* ========================================
+   筒の出口
+
+   楕円を一本の連続した輪郭として描画。
+
+   筒本体より前面に表示するため、
+   縦線との継ぎ目が見えない。
+======================================== */
+
+.tube-rim {
+    position: absolute;
+
+    left: 0;
+    top: 22px;
+
+    width: 102px;
+    height: 36px;
+
+    border-radius: 50%;
+
+    border:
+        3px solid
+        rgba(220,245,255,0.80);
+
+    background:
+        linear-gradient(
+            to bottom,
+
+            rgba(235,250,255,0.17),
+
+            rgba(130,200,225,0.07)
+        );
+
+    box-shadow:
+
+        inset 0 0 9px
+            rgba(255,255,255,0.32),
+
+        0 0 10px
+            rgba(100,205,255,0.16);
+
+    /*
+       他の筒パーツより手前
+    */
+    z-index: 10;
+}
+
+
+/* ========================================
+   筒内部
+
+   borderを付けないことで
+   二重線・切れ目が見えるのを防止。
+======================================== */
+
+.tube-hole {
+    position: absolute;
+
+    left: 8px;
+    top: 29px;
+
+    width: 86px;
+    height: 20px;
+
+    border-radius: 50%;
+
+    border: none;
+
+    background:
+        radial-gradient(
+            ellipse at center,
+
+            rgba(8,18,24,0.72) 0%,
+
+            rgba(5,14,20,0.78) 60%,
+
+            rgba(15,35,44,0.60) 100%
+        );
+
+    z-index: 9;
+}
+
+
+/* ========================================
+   首振り軸
+======================================== */
+
+.fuse {
+    position: absolute;
+    left: 49px;
+    bottom: -25px;
+    width: 12px;
+    height: 66px;
+    transform: rotate(24deg);
+    transform-origin: 50% 0;
+    z-index: 1;
+    pointer-events: none;
+}
+.fuse-rope {
+    position: absolute;
+    top: 0;
+    right: 1px;
+    bottom: 6px;
+    left: 1px;
+
+    border-radius: 7px;
+    border: 1px solid #76512c;
+
+    background-color: #b48a55;
+    background-image: repeating-linear-gradient(
+        155deg,
+        #77532e 0px,
+        #77532e 3px,
+        #d9b77b 4px,
+        #e9ce94 6px,
+        #a27642 8px,
+        #77532e 10px
+    );
+
+    box-shadow:
+        inset 2px 0 2px rgba(246,223,170,0.47),
+        2px 2px 3px rgba(0,0,0,0.53);
+
+    z-index: 1;
+}
+.fuse-tip{position:absolute;left:0;bottom:0;width:12px;height:15px;border-radius:6px;background:linear-gradient(90deg,#090909,#303030 45%,#050505);transition:background .15s,box-shadow .15s;    z-index:2;}
+.fuse-sparks{display:none;position:absolute;left:7px;bottom:-8px;width:0;height:0;transform:rotate(180deg);z-index:3;}
+.fuse-sparks i{position:absolute;left:-2px;top:-2px;width:4px;height:14px;border-radius:50%;background:linear-gradient(#fff8b8,#ffab16 60%,transparent);transform-origin:50% 100%;animation:spark .42s ease-out infinite alternate;filter:drop-shadow(0 0 3px #ff7200)}
+.fuse-sparks i:nth-child(1){transform:rotate(-75deg) translateY(-8px);animation-delay:-.12s}.fuse-sparks i:nth-child(2){transform:rotate(-35deg) translateY(-12px);animation-delay:-.28s}.fuse-sparks i:nth-child(3){transform:rotate(12deg) translateY(-15px);animation-delay:-.08s}.fuse-sparks i:nth-child(4){transform:rotate(55deg) translateY(-11px);animation-delay:-.33s}.fuse-sparks i:nth-child(5){transform:rotate(105deg) translateY(-9px);animation-delay:-.2s}
+@keyframes spark{from{opacity:1;scale:1}to{opacity:.3;scale:.5}}
+.fuse.lit .fuse-tip{background:radial-gradient(circle at 50% 65%,#fff0a0,#ff3b16 45%,#a00 85%);box-shadow:0 0 9px 4px #ff3b16a8}.fuse.lit .fuse-sparks{display:block}
+#igniteButton{display:block;width:100%;margin-top:10px;padding:12px;border:1px solid #c18b46;border-radius:14px;background:#312419;color:#ffe2ac;font-size:16px;font-weight:800;cursor:pointer}#igniteButton[aria-pressed="true"]{background:#63231c;border-color:#ff8d3e;color:#fff1d5}
+
+
+/* ========================================
+   地面の影
+======================================== */
+
+.base-shadow {
+    position: absolute;
+
+    left: 50%;
+    bottom: 64px;
+
+    transform:
+        translateX(-50%);
+
+    width: 150px;
+    height: 22px;
+
+    border-radius: 50%;
+
+    background:
+        rgba(0,0,0,0.65);
+
+    filter:
+        blur(5px);
+}
+
+
+/* ========================================
+   狙い表示
+======================================== */
+
+#aim {
+    position: absolute;
+
+    left: 50%;
+    top: 48px;
+
+    transform:
+        translateX(-50%);
+
+    color: #67e8f9;
+
+    font-size: 26px;
+}
+
+
+/* ========================================
+   首振りスライダー
+======================================== */
+
+.angle-control {
+    position: absolute;
+
+    left: 18px;
+    right: 18px;
+    bottom: 14px;
+}
+
+.angle-label {
+    display: flex;
+
+    justify-content:
+        space-between;
+
+    margin-bottom: 4px;
+
+    color: #cbd5e1;
+
+    font-size: 12px;
+}
+
+input[type="range"] {
+    width: 100%;
+
+    accent-color:
+        #22d3ee;
+}
+
+
+#launchButton {
+    width: 100%;
+
+    margin-top: 17px;
+
+    padding: 17px;
+
+    border: 0;
+
+    border-radius: 17px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #dc2626,
+            #f97316
+        );
+
+    color: white;
+
+    font-size: 18px;
+
+    font-weight: 900;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 8px 25px
+        rgba(150,20,10,0.28);
+
+    touch-action: none;
+}
+
+
+#launchButton:active {
+    transform:
+        scale(0.98);
+}
+
+
+#launchButton:disabled {
+    opacity: 0.55;
+}
+
+
+#status {
+    min-height: 28px;
+
+    margin-top: 9px;
+
+    color: #a5f3fc;
+
+    text-align: center;
+
+    font-size: 13px;
+}
+
+
+/* ========================================
+   花火爆発
+======================================== */
+
+#explosion {
+    pointer-events: none;
+
+    position: absolute;
+
+    width: 10px;
+    height: 10px;
+
+    left: 50%;
+    top: 80px;
+
+    opacity: 0;
+
+    z-index: 20;
+}
+
+
+.spark {
+    position: absolute;
+
+    width: 5px;
+    height: 50px;
+
+    left: 3px;
+    top: -20px;
+
+    border-radius: 50%;
+
+    transform-origin:
+        50% 25px;
+
+    background:
+        linear-gradient(
+            to bottom,
+
+            #ffffff,
+
+            #ffd54a,
+
+            transparent
+        );
+}
+
+
+@keyframes explode {
+
+    0% {
+
+        opacity: 0;
+
+        transform:
+            scale(0.1);
+
+    }
+
+    15% {
+
+        opacity: 1;
+
+    }
+
+    100% {
+
+        opacity: 0;
+
+        transform:
+            scale(2.4);
+
+    }
+
+}
+
+
+.exploding {
+
+    animation:
+        explode 0.8s
+        ease-out forwards;
+
+}
+
+
+/* ========================================
+   スマートフォン
+======================================== */
+
+@media (max-width: 400px) {
+
+    .app {
+        padding: 12px;
+    }
+
+    .field {
+        height: 450px;
+    }
+
+    h1 {
+        font-size: 19px;
+    }
+
+    .choice-ball {
+        width: 40px;
+        height: 40px;
+    }
+
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div class="app">
+
+    <!-- ===================================
+         HEADER
+    ==================================== -->
+
+    <header>
+
+        <div>
+
+            <div class="subtitle">
+                HANABI LAUNCHER
+            </div>
+
+            <h1>
+                花火を打ち上げよう
+            </h1>
+
+        </div>
+
+
+        
+
+    </header>
+
+
+
+    <!-- ===================================
+         MAIN FIELD
+    ==================================== -->
+
+    <section class="field">
+
+
+        <div class="guide">
+            筒を左右に振って方向を決めよう
+        </div>
+
+
+        <!-- 狙い方向 -->
+
+        <div id="aim">
+            ⌃
+        </div>
+
+
+
+        <!-- 地面の影 -->
+
+        <div class="base-shadow"></div>
+
+
+
+        <!-- ===================================
+             透明花火筒
+        ==================================== -->
+
+        <div id="launcher">
+
+
+            <!-- 筒本体 -->
+
+            <div class="tube"></div>
+
+
+            <!-- 花火玉 -->
+
+            <div id="fireball"></div>
+
+
+            <!-- 透明な前面 -->
+
+            <div class="glass-front"></div>
+
+
+            <!--
+                筒内部
+
+                rimより先に描画することで
+                rimの下側に配置される
+            -->
+
+            <div class="tube-hole"></div>
+
+
+            <!--
+                筒出口
+
+                最前面に描画。
+                縦線との切れ目を見せない。
+            -->
+
+            <div class="tube-rim"></div>
+
+
+            <!-- 首振り軸 -->
+
+            <div id="fuse" class="fuse"><div class="fuse-rope"></div><div class="fuse-tip"></div><div class="fuse-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+
+
+        </div>
+
+
+
+        <!-- 花火爆発 -->
+
+        <div id="explosion"></div>
+
+
+
+        <!-- ===================================
+             首振り
+        ==================================== -->
+
+        <div class="angle-control">
+
+            <div class="angle-label">
+
+                <span>
+                    ← 筒を首振り →
+                </span>
+
+                <span id="angleText">
+                    中央 0°
+                </span>
+
+            </div>
+
+
+            <input
+                id="angleSlider"
+                type="range"
+                min="-28"
+                max="28"
+                value="0"
+                aria-label="筒の打ち上げ角度"
+            >
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- ===================================
+         打ち上げ
+    ==================================== -->
+
+    <button
+        id="launchButton"
+        type="button"
+    >
+        ↑ スワイプして打ち上げ
+    </button>
+<button id="igniteButton" type="button" aria-pressed="false">着火</button>
+
+
+    <div
+        id="status"
+        aria-live="polite"
+    >
+        透明な筒に花火玉がセットされています
+    </div>
+
+
+</div>
+
+
+<script>
+
+(() => {
+
+    /* ========================================
+       DOM
+    ======================================== */
+
+    const launcher =
+        document.getElementById(
+            "launcher"
+        );
+
+
+    const slider =
+        document.getElementById(
+            "angleSlider"
+        );
+
+
+    const angleText =
+        document.getElementById(
+            "angleText"
+        );
+
+
+    const fireball =
+        document.getElementById(
+            "fireball"
+        );
+
+
+    const launchButton =
+        document.getElementById(
+            "launchButton"
+        );
+
+
+    const status =
+        document.getElementById(
+            "status"
+        );
+
+
+    const explosion =
+        document.getElementById(
+            "explosion"
+        );
+
+
+    
+
+
+
+    const rawId=new URLSearchParams(location.search).get('fireid');
+    const fireId=rawId!==null && /^(?:[1-9]|1[0-6])$/.test(rawId) ? Number(rawId) : 1;
+    const colors=[
+      'radial-gradient(circle at 35% 30%,#ff9d8e,#f42f34 30%,#40020a)',
+      'radial-gradient(circle at 35% 30%,#d9f8ff,#36b5ff 35%,#132d7c)',
+      'radial-gradient(circle at 35% 30%,#fff7bc,#f4ba22 38%,#8a4a00)',
+      'radial-gradient(circle at 35% 30%,#ffffff,#ffafc3 38%,#8c365d)'
+    ];
+    fireball.style.background=colors[(fireId-1)%4];
+    let launching =
+        false;
+    const fuse=document.getElementById('fuse');
+    const igniteButton=document.getElementById('igniteButton');
+    igniteButton.addEventListener('click',()=>{
+      const lit=fuse.classList.toggle('lit');
+      igniteButton.setAttribute('aria-pressed',String(lit));
+      igniteButton.textContent=lit?'消火':'着火';
+    });
+
+
+
+    /* ========================================
+       首振り
+    ======================================== */
+
+    function updateAngle() {
+
+        let angle =
+            Number(
+                slider.value
+            );
+
+
+        angle =
+            Math.max(
+                -28,
+                Math.min(
+                    28,
+                    angle
+                )
+            );
+
+
+        launcher.style.transform =
+            `
+            translateX(-50%)
+            rotate(${angle}deg)
+            `;
+
+
+        if (angle === 0) {
+
+            angleText.textContent =
+                "中央 0°";
+
+        }
+
+        else if (angle < 0) {
+
+            angleText.textContent =
+                `左 ${Math.abs(angle)}°`;
+
+        }
+
+        else {
+
+            angleText.textContent =
+                `右 ${angle}°`;
+
+        }
+
+    }
+
+
+    slider.addEventListener(
+        "input",
+        updateAngle
+    );
+
+
+
+    /* ========================================
+       花火爆発生成
+    ======================================== */
+
+    function createExplosion() {
+
+
+        explosion.innerHTML =
+            "";
+
+
+        const sparkCount =
+            18;
+
+
+        for (
+            let i = 0;
+            i < sparkCount;
+            i++
+        ) {
+
+
+            const spark =
+                document.createElement(
+                    "div"
+                );
+
+
+            spark.className =
+                "spark";
+
+
+            const angle =
+                360 /
+                sparkCount *
+                i;
+
+
+            spark.style.transform =
+                `rotate(${angle}deg)`;
+
+
+            explosion.appendChild(
+                spark
+            );
+
+        }
+
+
+        explosion.classList.remove(
+            "exploding"
+        );
+
+
+        /*
+           animationを再実行するため
+           reflow
+        */
+
+        void explosion.offsetWidth;
+
+
+        explosion.classList.add(
+            "exploding"
+        );
+
+    }
+
+
+
+    /* ========================================
+       打ち上げ
+    ======================================== */
+
+    function launchFirework() {
+
+
+        if (launching) {
+            return;
+        }
+
+
+        launching =
+            true;
+
+
+        launchButton.disabled =
+            true;
+
+
+        slider.disabled =
+            true;
+
+
+
+        const angle =
+            Number(
+                slider.value
+            );
+
+
+
+        if (angle === 0) {
+
+            status.textContent =
+                "中央へ打ち上げ！";
+
+        }
+
+        else if (angle < 0) {
+
+            status.textContent =
+                "左方向へ打ち上げ！";
+
+        }
+
+        else {
+
+            status.textContent =
+                "右方向へ打ち上げ！";
+
+        }
+
+
+
+        /*
+           筒の角度によって
+           横移動量を変更
+        */
+
+        // 筒の回転に合わせて玉が飛ぶため、横方向の追加補正をなくす。
+        const moveX = 0;
+
+
+
+        fireball.style.transition =
+            `
+            transform 0.72s
+            cubic-bezier(.2,.8,.3,1),
+
+            opacity 0.72s
+            `;
+
+
+
+        fireball.style.transform =
+            `
+            translate(
+                ${moveX}px,
+                -420px
+            )
+
+            scale(0.55)
+            `;
+
+
+        fireball.style.opacity =
+            "0";
+
+
+
+        /*
+           上空で爆発
+        */
+
+        setTimeout(
+
+            () => {
+
+
+                explosion.style.left =
+                    `
+                    calc(
+                        50% + ${moveX}px
+                    )
+                    `;
+
+
+                createExplosion();
+
+            },
+
+            600
+
+        );
+
+
+
+        /*
+           次の玉を装填
+        */
+
+        /*
+        発射後、0.5秒ほど筒を空にして
+        新しい花火玉を装填する
+        */
+        setTimeout(
+            () => {
+
+                /*
+                新しい玉を初期位置へ戻す。
+
+                transitionを切ってから戻すことで、
+                発射した玉が筒へ戻ってきたようには見せない。
+                */
+                fireball.style.transition =
+                    "none";
+
+                fireball.style.transform =
+                    "translate(0,0) scale(1)";
+
+                /*
+                まだ見せない状態で位置だけ戻す
+                */
+                fireball.style.opacity =
+                    "0";
+
+
+                /*
+                次フレームで新しい玉を表示
+                */
+                requestAnimationFrame(
+                    () => {
+
+                        fireball.style.transition =
+                            "opacity 0.15s ease-out";
+
+                        fireball.style.opacity =
+                            "1";
+
+                    }
+                );
+
+
+                launchButton.disabled =
+                    false;
+
+                slider.disabled =
+                    false;
+
+                launching =
+                    false;
+
+                status.textContent =
+                    "次の花火玉をセットしました";
+
+            },
+
+            500
+        );
+
+
+    }
+
+
+
+    /* ========================================
+       ボタンで発射
+    ======================================== */
+
+    launchButton.addEventListener(
+
+        "click",
+
+        launchFirework
+
+    );
+
+
+
+    /* ========================================
+       上スワイプ
+    ======================================== */
+
+    let startY =
+        null;
+
+
+    launchButton.addEventListener(
+
+        "pointerdown",
+
+        event => {
+
+
+            startY =
+                event.clientY;
+
+
+            try {
+
+                launchButton
+                    .setPointerCapture(
+                        event.pointerId
+                    );
+
+            }
+
+            catch (e) {}
+
+        }
+
+    );
+
+
+    launchButton.addEventListener(
+
+        "pointerup",
+
+        event => {
+
+
+            if (
+                startY === null
+            ) {
+
+                return;
+
+            }
+
+
+            const distance =
+                startY -
+                event.clientY;
+
+
+            /*
+               35px以上の上スワイプ
+            */
+
+            if (
+                distance > 35
+            ) {
+
+                launchFirework();
+
+            }
+
+
+            startY =
+                null;
+
+        }
+
+    );
+
+/* ========================================
+   筒を指で左右に動かして首振り
+======================================== */
+
+let tubeDragging = false;
+let tubeDragStartX = 0;
+let tubeDragStartAngle = 0;
+
+
+/*
+ * launcher自体をドラッグ可能にする。
+ *
+ * touch-action:none にすると、
+ * スマホで筒を触ったときに
+ * ブラウザのスクロール操作と競合しにくい。
+ */
+launcher.style.touchAction = "none";
+
+
+launcher.addEventListener(
+    "pointerdown",
+    event => {
+
+        /*
+         * 打ち上げ中は操作不可
+         */
+        if (launching) {
+            return;
+        }
+
+
+        tubeDragging = true;
+
+        tubeDragStartX =
+            event.clientX;
+
+        tubeDragStartAngle =
+            Number(slider.value);
+
+
+        try {
+
+            launcher.setPointerCapture(
+                event.pointerId
+            );
+
+        }
+        catch (e) {}
+
+
+        event.preventDefault();
+
+    }
+);
+
+
+launcher.addEventListener(
+    "pointermove",
+    event => {
+
+        if (!tubeDragging) {
+            return;
+        }
+
+
+        /*
+         * 指を横に動かした距離
+         */
+        const moveX =
+            event.clientX -
+            tubeDragStartX;
+
+
+        /*
+         * 約3px動かすと1度回転。
+
+         * たとえば
+         * 右へ30px → 約10度
+         * 右へ60px → 約20度
+         */
+        let newAngle =
+            tubeDragStartAngle +
+            moveX / 3;
+
+
+        /*
+         * 元のスライダーと同じ
+         * -28度 ～ +28度に制限
+         */
+        newAngle =
+            Math.max(
+                -28,
+                Math.min(
+                    28,
+                    newAngle
+                )
+            );
+
+
+        /*
+         * スライダー側にも反映
+         */
+        slider.value =
+            Math.round(newAngle);
+
+
+        /*
+         * 既存の角度更新処理を使用。
+
+         * これにより
+         * 筒の角度
+         * ＋
+         * 「左 15°」などの表示
+         * が同時に更新される。
+         */
+        updateAngle();
+
+
+        event.preventDefault();
+
+    }
+);
+
+
+function endTubeDrag(event) {
+
+    if (!tubeDragging) {
+        return;
+    }
+
+
+    tubeDragging = false;
+
+
+    try {
+
+        launcher.releasePointerCapture(
+            event.pointerId
+        );
+
+    }
+    catch (e) {}
+
+}
+
+
+launcher.addEventListener(
+    "pointerup",
+    endTubeDrag
+);
+
+
+launcher.addEventListener(
+    "pointercancel",
+    endTubeDrag
+);
+
+
+    /* ========================================
+       初期化
+    ======================================== */
+
+    updateAngle();
+
+
+})();
+
+</script>
+
+</body>
+</html>

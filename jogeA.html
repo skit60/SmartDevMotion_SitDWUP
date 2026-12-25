@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>上下方向テスト</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#062665;color:white;font-family:system-ui,-apple-system,'Noto Sans JP',sans-serif}.stage{position:fixed;inset:0;overflow:hidden}.content{position:absolute;left:50%;top:50%;width:270px;height:430px;transform:translate(-50%,-50%) rotate(var(--correction,0deg)) scale(var(--scale,1));transform-origin:center;transition:transform .22s ease}.top,.bottom,.left,.right{position:absolute;font-size:19px}.top{top:4px;left:50%;transform:translateX(-50%)}.bottom{bottom:4px;left:50%;transform:translateX(-50%)}.left{top:43%;left:0}.right{top:43%;right:0}.fish{position:absolute;top:50px;left:70px;width:130px;height:95px;background:#1b2a46;display:grid;place-items:center;font-size:68px}.box{position:absolute;top:160px;left:70px;width:130px;height:205px;background:#4779c6;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}.box strong{font-size:15px;font-weight:500}.readings{width:100%;font-size:11px;text-align:left;line-height:1.45;overflow-wrap:anywhere}.readings div{padding:1px 0;border-bottom:1px solid #ffffff22}.toolbar{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;z-index:5}.toolbar button{background:#fff;color:#062665;border:0;border-radius:8px;padding:9px 12px;font-weight:700}.notice{position:fixed;top:max(6px,env(safe-area-inset-top));left:8px;right:8px;text-align:center;font-size:12px;color:#e7eeff;z-index:5}.landscape{display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:#062665e8;z-index:4;font-size:24px}
+</style></head><body><main class="stage"><div class="content" id="content"><div class="top">上</div><div class="left">左</div><div class="right">右</div><div class="fish" aria-label="魚のテスト画像"><span style="font-size:60px">🐟</span><span style="font-size:12px;position:absolute;bottom:3px">魚</span></div><div class="box"><strong>色々なパラメータ</strong><div class="readings" id="readings">センサー待機中</div></div><div class="bottom">下</div></div></main><div class="notice" id="notice">センサー開始を押してください</div><div class="landscape" id="landscape">横状態：NO CARE</div><div class="toolbar"><button id="start" type="button">センサー開始</button><button id="reset" type="button">基準をリセット</button></div>
+<script>
+(()=>{
+ const content=document.getElementById('content'),readings=document.getElementById('readings'),notice=document.getElementById('notice'),landscape=document.getElementById('landscape');
+ let gx=null,gy=null,gz=null,ay=null,beta=null,gamma=null,alpha=null,started=false,seenAngles=new Set(),lastState='不明',stableSince=0,state='不明';
+ const fmt=v=>typeof v==='number'&&Number.isFinite(v)?v.toFixed(2):'--';
+ const getAngle=()=>{if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle;return typeof window.orientation==='number'?window.orientation:0};
+ const osType=()=>screen.orientation?.type||((innerWidth>innerHeight)?'landscape':'portrait')+' (推定)';
+ function resize(){const angle=((parseFloat(content.dataset.rotation)||0)%180+180)%180;const rotated=angle>45&&angle<135;const w=rotated?430:270,h=rotated?270:430;const scale=Math.min(1,(innerWidth-16)/w,(innerHeight-100)/h);content.style.setProperty('--scale',Math.max(.25,scale));}
+ function update(){
+  const angle=getAngle();seenAngles.add(angle);
+  // 端末のY軸は本体上端方向。重力Yが正なら本体は正位置。
+  let candidate='不明';
+  if(gx!==null&&gy!==null){if(Math.abs(gy)>Math.abs(gx)*1.3&&Math.abs(gy)>3.5)candidate=gy>0?'正位置':'逆位置';else candidate='横または水平';}
+  else if(beta!==null){if(beta>45&&beta<135)candidate='正位置';else if(beta< -45&&beta> -135)candidate='逆位置';}
+  if(candidate!==lastState){lastState=candidate;stableSince=performance.now();}
+  if(performance.now()-stableSince>300)state=candidate;
+  if(state==='正位置'||state==='逆位置'){
+   const physical=state==='逆位置'?180:0;
+   // OS表示角の補正。OSが90度のまま残っても同じ物理的な上方向を向ける。
+   const correction=((physical-angle)%360+360)%360;
+   content.style.setProperty('--correction',correction+'deg');content.dataset.rotation=correction;resize();
+  }
+  landscape.style.display=state==='横または水平'?'flex':'none';
+  const auto='直接取得不可'+(seenAngles.size>1?'（画面回転を観測）':'');
+  readings.innerHTML=`<div>Y加速度: ${fmt(ay)} m/s²</div><div>自動回転: ${auto}</div><div>OS方向: ${osType()}</div><div>OS角度: ${angle}°</div><div>物理姿勢: ${state}</div><div>重力X/Y: ${fmt(gx)} / ${fmt(gy)}</div><div>beta/gamma: ${fmt(beta)} / ${fmt(gamma)}</div><div>画面: ${innerWidth}×${innerHeight}</div>`;
+  notice.textContent=started?'端末の上下を変えて表示を確認':'センサー開始を押してください';
+ }
+ function motion(e){ay=typeof e.acceleration?.y==='number'?e.acceleration.y:null;gx=typeof e.accelerationIncludingGravity?.x==='number'?e.accelerationIncludingGravity.x:null;gy=typeof e.accelerationIncludingGravity?.y==='number'?e.accelerationIncludingGravity.y:null;gz=e.accelerationIncludingGravity?.z??null;update();}
+ function orientation(e){beta=typeof e.beta==='number'?e.beta:null;gamma=typeof e.gamma==='number'?e.gamma:null;alpha=e.alpha;update();}
+ document.getElementById('start').addEventListener('click',async()=>{try{
+  if(typeof DeviceMotionEvent==='undefined')throw Error('このブラウザーはモーションセンサー非対応');
+  if(typeof DeviceMotionEvent.requestPermission==='function'&&await DeviceMotionEvent.requestPermission()!=='granted')throw Error('加速度の許可がありません');
+  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted')throw Error('姿勢の許可がありません');
+  if(!started){window.addEventListener('devicemotion',motion);window.addEventListener('deviceorientation',orientation);started=true;document.getElementById('start').textContent='計測中';}
+  update();
+ }catch(err){notice.textContent=err.message+'（HTTPSで開いてください）';}});
+ document.getElementById('reset').addEventListener('click',()=>{seenAngles.clear();lastState='不明';state='不明';stableSince=performance.now();update();});
+ window.addEventListener('resize',()=>{resize();update()});screen.orientation?.addEventListener?.('change',update);resize();update();setInterval(update,150);
+})();
+</script></body></html>
