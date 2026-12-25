@@ -1497,7 +1497,8 @@ launcher.addEventListener(
    var scale=Math.min(1,(w-16)/(sideways?430:270),(h-100)/(sideways?270:430));scale=Math.max(.25,scale);
    // Safariでも描画できるようCSS変数を使わずtransformを直接指定
    scene.style.transform='translate(-50%, -50%) rotate('+rotation+'deg) scale('+scale+')';
-   var inverted=physical==='逆位置';
+   // iPhone実機ではモード切替の姿勢判定が逆だったため、表示切替だけ反転する。
+   var inverted=ios ? physical==='正位置' : physical==='逆位置';
    document.body.classList.toggle('launcher-active',inverted);
    if(inverted){
      var r=((rotation%180)+180)%180;
