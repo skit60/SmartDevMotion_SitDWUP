@@ -406,16 +406,16 @@ h1 {
 
 .fuse{position:absolute;left:49px;bottom:-25px;width:12px;height:66px;transform:rotate(24deg);transform-origin:50% 0;z-index:6;pointer-events:none}
 .fuse-rope {
-    background-color: #b48a55;
-    background-image: repeating-linear-gradient(
-        155deg,
-        #77532e 0px,
-        #77532e 3px,
-        #d9b77b 4px,
-        #e9ce94 6px,
-        #a27642 8px,
-        #77532e 10px
-    );
+    position: absolute;
+    top: 0;
+    right: 1px;
+    bottom: 6px;
+    left: 1px;
+
+    background: #d9b77b;
+    border: 1px solid #76512c;
+    border-radius: 7px;
+    z-index: 1;
 }
 .fuse-tip{position:absolute;left:0;bottom:0;width:12px;height:15px;border-radius:6px;background:linear-gradient(90deg,#090909,#303030 45%,#050505);transition:background .15s,box-shadow .15s}
 .fuse-sparks{display:none;position:absolute;left:7px;bottom:-8px;width:0;height:0;transform:rotate(180deg)}
